@@ -228,6 +228,16 @@ const docs: Record<string, QuoinBlock[]> = {
     { id: 'qz', type: 'QUIZ_DEMO', data: { question: 'Which is **bold**?', options: ['$x^2$', 'Plain'] } },
     { id: 'r', type: 'MARKDOWN', data: { markdown: 'After the quiz' } },
   ],
+  quizColumns: [
+    { id: 'p', type: 'MARKDOWN', data: { markdown: 'Before the columns' } },
+    { id: 's', type: 'COLUMNS', data: { widths: [0.5, 0.5] } },
+    { id: 'a', type: 'MARKDOWN', data: { markdown: 'Left column' } },
+    { id: 'b', type: 'COLUMN_BREAK', data: {} },
+    { id: 'qz', type: 'QUIZ_DEMO', data: { question: 'Which is **bold**?', options: ['$x^2$', 'Plain'] } },
+    { id: 'c', type: 'MARKDOWN', data: { markdown: 'Under the quiz' } },
+    { id: 'e', type: 'COLUMNS_END', data: {} },
+    { id: 'r', type: 'MARKDOWN', data: { markdown: 'After the columns' } },
+  ],
   pinned: [
     { id: 'pn', type: 'NOTE_DEMO', data: { note: 'Pinned' } },
     { id: 'p', type: 'MARKDOWN', data: { markdown: 'Paragraph below' } },

@@ -63,6 +63,37 @@ test.describe('a block whose definition declares regions', () => {
     await expect.poll(async () => (await head(page))?.[0]).toBe('r');
   });
 
+  test('in a column, moves between its regions, leaves the block as a paragraph would, and stops Backspace at the wall', async ({
+    page,
+  }) => {
+    await openEditor(page, 'quizColumns', 'columns=1');
+    await expect(page.locator('[data-quoin-column="1"]').getByRole('textbox', { name: 'Question' })).toBeVisible();
+    await caretAt(page, '0:question', 'Which is bold?'.length);
+    await page.keyboard.press(forward());
+    await caretIsAt(page, '1:options:0', 0);
+    await page.keyboard.press('ArrowDown');
+    await expect(region(page, '1:options:1')).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(region(page, '1:options:0')).toBeFocused();
+    await caretAt(page, '1:options:0', 0);
+    await page.keyboard.press(backward());
+    await caretIsAt(page, '0:question', 'Which is bold?'.length);
+    await caretAt(page, '1:options:1', 'Plain'.length);
+    await page.keyboard.press(forward());
+    await expect.poll(async () => (await head(page))?.[0]).toBe('c');
+    await caretAt(page, '1:options:1', 0);
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(async () => (await head(page))?.[0]).toBe('c');
+    await caretAt(page, '0:question', 0);
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(async () => (await head(page))?.[0]).toBe('a');
+    await caretAt(page, '0:question', 0);
+    const before = await blocks(page);
+    await page.keyboard.press('Backspace');
+    await caretIsAt(page, '0:question', 0);
+    expect(await blocks(page)).toEqual(before);
+  });
+
   test('moves to the next and the previous region with Tab and Shift+Tab', async ({ page }) => {
     await openEditor(page, 'quiz');
     await caretAt(page, '0:question', 0);

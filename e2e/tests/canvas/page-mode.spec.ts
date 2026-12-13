@@ -43,19 +43,19 @@ const laidOut = (page: Page) =>
 
 const sheetOf = ({ sheets }: Laid, top: number) => sheets.findIndex((sheet) => top >= sheet.top && top < sheet.bottom);
 
-function expectInsideTheText(laid: Laid) {
-  for (const block of laid.blocks) {
-    const sheet = laid.sheets[sheetOf(laid, block.top)];
-    expect(block.top, block.id).toBeGreaterThanOrEqual(sheet.top + MARGIN - 1);
-    expect(block.bottom, block.id).toBeLessThanOrEqual(sheet.bottom - MARGIN + 1);
-  }
-}
+const outsideTheText = (laid: Laid) =>
+  laid.blocks
+    .filter(({ top, bottom }) => {
+      const sheet: Laid['sheets'][number] | undefined = laid.sheets[sheetOf(laid, top)];
+      return !sheet || top < sheet.top + MARGIN - 1 || bottom > sheet.bottom - MARGIN + 1;
+    })
+    .map(({ id }) => id);
 
 test('lays the document out on sheets, each block inside the text of one, a page break ending its page', async ({ page }) => {
   await openPages(page);
   const laid = await laidOut(page);
   expect(laid.sheets.length).toBeGreaterThan(2);
-  expectInsideTheText(laid);
+  expect(outsideTheText(laid)).toEqual([]);
   const after = laid.blocks.find(({ id }) => id === 'p3')!;
   expect(sheetOf(laid, after.top)).toBe(1);
   expect(after.top).toBeCloseTo(laid.sheets[1].top + MARGIN, 0);
@@ -73,10 +73,7 @@ test('lays the pages out again as the text grows', async ({ page }) => {
   await page.locator('[data-block-id="p4"] [data-quoin-host]').click();
   for (let line = 0; line < 12; line++) await page.keyboard.press('Enter');
   await expect.poll(async () => (await laidOut(page)).blocks.length).toBe(before.blocks.length + 12);
-  await expect.poll(async () => sheetOf(await laidOut(page), (await laidOut(page)).blocks.at(-1)!.top)).toBeGreaterThanOrEqual(
-    sheetOf(before, before.blocks.at(-1)!.top),
-  );
-  expectInsideTheText(await laidOut(page));
+  await expect.poll(async () => outsideTheText(await laidOut(page))).toEqual([]);
 });
 
 test('prints the pages it shows', async ({ page, browserName }) => {

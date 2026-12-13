@@ -1,0 +1,56 @@
+/* QuoinPrint on screen is one sheet of its paper. Printed, its table repeats the top and bottom margins on every page
+   and the header and footer of every page are fixed, which a browser draws on each page it prints. */
+.quoin-print {
+  position: relative;
+  box-sizing: border-box;
+}
+
+@media screen {
+  .quoin-print[data-page="a4"] {
+    min-height: 841.89pt;
+  }
+
+  .quoin-print[data-page="letter"] {
+    min-height: 792pt;
+  }
+}
+
+.quoin-print-header,
+.quoin-print-footer {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.quoin-print-header {
+  top: 0;
+}
+
+.quoin-print-footer[data-pages="every"] {
+  bottom: 0;
+}
+
+.quoin-print-sheet {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+.quoin-print-sheet > * > tr > td {
+  padding: 0;
+  vertical-align: top;
+}
+
+.quoin-print [data-quoin-print="whole"] {
+  break-inside: avoid;
+}
+
+@media print {
+  .quoin-print-header[data-pages="every"],
+  .quoin-print-footer[data-pages="every"] {
+    position: fixed;
+  }
+}

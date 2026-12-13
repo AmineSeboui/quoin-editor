@@ -2,6 +2,16 @@
 
 Every release of `quoin-editor` is listed here, newest first, in the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 1.0.0 the package follows [semantic versioning](https://semver.org/): a breaking change waits for the next major version. Until then, Quoin was 0.x and a minor version could contain breaking changes; those known at release were marked "Breaking". The 0.x sections are kept as they were released, "Docs" headings included. Moving from 0.4 to 1.0, and from 1.x to 2.0, is covered step by step in [MIGRATION.md](MIGRATION.md). Review finding ids such as F-17 are those of the 0.4.0 review in [#73](https://github.com/AmineSeboui/quoin-editor/issues/73).
 
+## Unreleased
+
+### Added
+- `quoin-editor/print`, with `QuoinPrint`: a document laid out on paper for the browser to print, with `window.print()` or a headless browser's PDF export such as Playwright's or Puppeteer's `page.pdf()`. It takes the `pageSize` and `margin` `toPdf` takes, a `header` and a `footer` drawn in the margins on every page or on the first page only, and `dir`. Each block moves to the next page whole rather than break across two, unless its type is listed in `splitBlocks`. The browser shapes the text, sets right to left lines and draws math with the host's `renderMath`, none of which `toPdf` can do. Like `QuoinView` it uses no hook, so it renders on a server. It sets the size of every printed page and drops the margin of the body when printing, so print it on a page of its own.
+- `defineBlock` takes `print`, the component `QuoinPrint` draws a block of that type with in place of its `preview`, such as a still figure for a live chart. Without it `QuoinPrint` draws the `preview`.
+
+### Known limits
+- `QuoinPrint` is checked in Chromium, by printing it to PDF. Firefox and Safari print it too, but no test checks their pages.
+- `toPdf` lays text out itself and does no more than its documentation now says: it sets every line left to right without shaping, so Arabic and Hebrew come out unjoined and in the wrong order, it writes math as its LaTeX source, and it writes a block type of the host's as its type in brackets and its text. Print with `QuoinPrint` for any of those.
+
 ## 2.5.0 (2026-11-17)
 
 ### Added

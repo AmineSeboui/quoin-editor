@@ -15,6 +15,7 @@ const OWN: Record<string, readonly string[]> = {
   diff: ['quoin-diff', 'data-diff'],
   docx: ['wordprocessingml', 'word/document.xml'],
   pdf: ['/FlateDecode', 'Identity-H'],
+  print: ['quoin-print-sheet', 'data-quoin-print'],
 };
 
 const files = [...CORE, ...Object.keys(OWN)].map((name) => `${name}.js`);

@@ -34,6 +34,7 @@
 @import "./extensions/ai/ai.css" layer(quoin.components);
 @import "./extensions/comments/comments.css" layer(quoin.components);
 @import "./view-static/static-links.css" layer(quoin.components);
+@import "./print/print.css" layer(quoin.components);
 @import "./diff/diff.css" layer(quoin.components);
 @import "./ui/palette.css" layer(quoin.components);
 @import "./ui/shimmer.css" layer(quoin.components);

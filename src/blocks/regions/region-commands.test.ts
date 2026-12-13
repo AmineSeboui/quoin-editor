@@ -4,10 +4,7 @@ import { regionKeymap } from './region-commands';
 import { declaredRegions } from './region-declarations';
 import { regionBlockSpec } from './region-spec';
 
-const QUIZ = declaredRegions({
-  question: {},
-  options: { repeat: true, min: 2, max: 3 },
-});
+const QUIZ = declaredRegions({ question: {}, options: { repeat: true, min: 2, max: 3 } }, 'QUIZ');
 const kinds = new Map([['QUIZ', QUIZ]]);
 
 const quiz = (question: string, options: string[]): QuoinBlock => ({

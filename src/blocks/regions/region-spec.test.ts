@@ -3,12 +3,10 @@ import { coreExtensions, defineExtension } from '../../engine';
 import { createEditor } from '../../engine/extension/editor';
 import { declaredRegions, regionKey } from './region-declarations';
 import { regionKeyParts } from '../../engine/blocks/region-keys';
+import type { EngineBlock, Inline } from '../../engine/model/types';
 import { regionBlockSpec } from './region-spec';
 
-const QUIZ = declaredRegions({
-  question: {},
-  options: { repeat: true, min: 2, max: 4 },
-});
+const QUIZ = declaredRegions({ question: {}, options: { repeat: true, min: 2, max: 4 } }, 'QUIZ');
 const spec = regionBlockSpec('QUIZ', QUIZ);
 const quiz = (data: Record<string, unknown>) => ({
   id: 'q',
@@ -31,8 +29,9 @@ describe('the region keys', () => {
   });
 
   it('read back the name and the entry, whatever the order', () => {
-    expect(regionKeyParts('7:question')).toEqual({ name: 'question' });
+    expect(regionKeyParts('7:question')).toEqual({ order: 7, name: 'question' });
     expect(regionKeyParts('1:options:3')).toEqual({
+      order: 1,
       name: 'options',
       index: 3,
     });
@@ -41,16 +40,32 @@ describe('the region keys', () => {
   });
 
   it('keep at least one entry of a repeated region by default and never fewer than they keep', () => {
-    expect(declaredRegions({ options: { repeat: true } })[0]).toMatchObject({
+    expect(declaredRegions({ options: { repeat: true } }, 'LIST')[0]).toMatchObject({
       min: 1,
       max: Infinity,
     });
-    expect(declaredRegions({ options: { repeat: true, min: 3, max: 2 } })[0]).toMatchObject({ min: 3, max: 3 });
-    expect(declaredRegions({ title: {} })[0]).toMatchObject({
+    expect(declaredRegions({ options: { repeat: true, min: 3, max: 2 } }, 'LIST')[0]).toMatchObject({ min: 3, max: 3 });
+    expect(declaredRegions({ title: {} }, 'CARD')[0]).toMatchObject({
       repeat: false,
       min: 1,
       max: 1,
     });
+  });
+
+  it('leave out a name that is empty or holds a colon, warning about it, so its text stays a field of the data', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const declared = declaredRegions({ 'q:a': {}, question: {}, '': {}, 'opt:1': { repeat: true } }, 'QUIZ');
+    expect(declared.map(({ name, order }) => [name, order])).toEqual([['question', 0]]);
+    expect(warn.mock.calls.map(([message]) => String(message).includes('"q:a"'))).toContain(true);
+    expect(warn).toHaveBeenCalledTimes(3);
+    const own = regionBlockSpec('QUIZ', declared);
+    const { regions, attrs } = own.fromData({ question: 'Q', 'q:a': 'Kept **as** written' }, codec().context);
+    expect(Object.keys(regions)).toEqual(['0:question']);
+    expect(own.toData({ id: 'q', type: 'QUIZ', indent: 0, attrs, regions }, codec().context)).toEqual({
+      question: 'Q',
+      'q:a': 'Kept **as** written',
+    });
+    warn.mockRestore();
   });
 });
 
@@ -121,6 +136,25 @@ describe('a block with regions', () => {
     expect(spec.toData(stored, codec().context)).toEqual({
       question: 'Kept',
       options: [''],
+    });
+  });
+
+  it('keeps the text a region holds under an older order over an empty one of its own, and its own text first', () => {
+    const text = (value: string): Inline => [{ kind: 'text', text: value, marks: [] }];
+    const block = (regions: Record<string, Inline>): EngineBlock => ({
+      id: 'q',
+      type: 'QUIZ',
+      indent: 0,
+      attrs: { data: {} },
+      regions,
+    });
+    const moved = { '5:question': text('Old'), '0:options:0': text('a'), '0:options:1': text('b') };
+    expect(
+      spec.toData(block({ ...moved, '0:question': [], '1:options:0': [], '1:options:1': [] }), codec().context),
+    ).toEqual({ question: 'Old', options: ['a', 'b'] });
+    expect(spec.toData(block({ ...moved, '0:question': text('New') }), codec().context)).toEqual({
+      question: 'New',
+      options: ['a', 'b'],
     });
   });
 

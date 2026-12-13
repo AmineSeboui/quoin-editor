@@ -1,12 +1,27 @@
 import { describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
 import { regionBlocksExtension } from '../blocks/regions/region-extension';
 import { quiz, quizBlock } from '../blocks/test-support/quiz';
+import { ListTodo } from '../icons';
+import { defineBlock } from '../registry';
 import { textSelection } from '../engine';
 import { key, md } from '../engine/test-support/editor-fixtures';
 import { linkedDocs, peer, type Peer } from './test-support/peers';
 
 const extensions = [regionBlocksExtension([quiz])];
 const quizOf = ({ editor }: Peer) => editor.getBlocks().find((block) => block.id === 'q')?.data;
+const regionsOf = ({ editor }: Peer) => editor.state.doc.blocks.find((block) => block.id === 'q')?.regions ?? {};
+const OPTIONS = { repeat: true, min: 2, max: 4 } as const;
+const quizWith = (regions: Record<string, object>) => [
+  regionBlocksExtension([defineBlock({ type: 'QUIZ', label: 'Quiz', icon: ListTodo, regions })]),
+];
+
+// A client that opens what the others have written, after they wrote it.
+function laterReader(from: Y.Doc, withExtensions: ReturnType<typeof quizWith>): Peer {
+  const doc = new Y.Doc();
+  Y.applyUpdate(doc, Y.encodeStateAsUpdate(from));
+  return peer(doc, 'c', [], { extensions: withExtensions });
+}
 
 function typeIn({ editor }: Peer, region: string, offset: number, text: string): void {
   editor.commands.setSelection(textSelection({ block: 'q', region, offset }));
@@ -93,4 +108,39 @@ describe('a block with regions edited by two clients', () => {
       expect(quizOf(two)).toEqual(quizOf(one));
     },
   );
+
+  describe('opened by a client whose definition has changed since', () => {
+    it('lets that client type in a region added at the end, and keeps what it types', () => {
+      const { docs, flush } = linkedDocs();
+      const one = peer(docs[0], 'a', [quizBlock('q', 'Pick', ['a', 'b'])], { extensions });
+      flush();
+      const withHint = quizWith({ question: {}, options: OPTIONS, hint: {} });
+      const two = peer(docs[1], 'b', [], { extensions: withHint });
+      expect(quizOf(two)).toEqual({ question: 'Pick', options: ['a', 'b'], hint: '' });
+      typeIn(two, '2:hint', 0, 'Think');
+      flush();
+      expect(quizOf(two)).toEqual({ question: 'Pick', options: ['a', 'b'], hint: 'Think' });
+      expect(quizOf(one)).toEqual({ question: 'Pick', options: ['a', 'b'] });
+      expect(quizOf(laterReader(docs[0], withHint))).toEqual(quizOf(two));
+    });
+
+    it('keeps the text of the regions a new first region moves, under their old keys, out of reach', () => {
+      const { docs, flush } = linkedDocs();
+      const one = peer(docs[0], 'a', [quizBlock('q', 'Pick', ['a', 'b'])], { extensions });
+      flush();
+      const introFirst = quizWith({ intro: {}, question: {}, options: OPTIONS });
+      const two = peer(docs[1], 'b', [], { extensions: introFirst });
+      expect(quizOf(two)).toEqual({ intro: '', question: 'Pick', options: ['a', 'b'] });
+      expect(Object.keys(regionsOf(two))).toEqual(expect.arrayContaining(['0:question', '1:question', '2:options:0']));
+      expect(regionsOf(two)['1:question']).toEqual([]);
+      typeIn(two, '0:intro', 0, 'Read');
+      flush();
+      expect(quizOf(two)).toEqual({ intro: 'Read', question: 'Pick', options: ['a', 'b'] });
+      expect(quizOf(one)).toEqual({ question: 'Pick', options: ['a', 'b'] });
+      typeIn(two, '1:question', 0, 'New');
+      flush();
+      expect(quizOf(two)).toEqual({ intro: 'Read', question: 'New', options: ['a', 'b'] });
+      expect(quizOf(one)).toEqual({ question: 'Pick', options: ['a', 'b'] });
+    });
+  });
 });

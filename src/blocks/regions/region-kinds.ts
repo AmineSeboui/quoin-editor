@@ -1,5 +1,4 @@
 import { coreBlockSpecs } from '../../engine/blocks/core-specs';
-import { devWarn } from '../../dev-warn';
 import { regionsOf, type AnyBlockDefinition } from '../../registry';
 import type { RegionKinds } from './region-caret';
 import { declaredRegions, type DeclaredRegion } from './region-declarations';
@@ -11,13 +10,7 @@ const declared = new WeakMap<AnyBlockDefinition, readonly DeclaredRegion[] | und
 function readRegions(definition: AnyBlockDefinition): readonly DeclaredRegion[] | undefined {
   const regions = regionsOf(definition);
   if (regions === undefined || QUOIN_TYPES.has(definition.type)) return undefined;
-  const named = declaredRegions(regions).filter(({ name }) => name !== '' && !name.includes(':'));
-  if (named.length < Object.keys(regions).length) {
-    devWarn(
-      `the block type "${definition.type}" declares a region with an empty name or a colon in it, which it leaves out.`,
-    );
-  }
-  return named.map((region, order) => ({ ...region, order }));
+  return declaredRegions(regions, definition.type);
 }
 
 /** The regions a definition declares, read once per definition. A type Quoin draws itself takes none. */

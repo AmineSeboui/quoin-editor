@@ -1,7 +1,7 @@
 import { compareRegionNames } from '../model/compare';
 import type { Inline } from '../model/types';
 
-export type RegionKeyParts = { readonly name: string; readonly index?: number };
+export type RegionKeyParts = { readonly order: number; readonly name: string; readonly index?: number };
 
 const DIGITS = /^\d+$/;
 
@@ -12,8 +12,8 @@ const DIGITS = /^\d+$/;
 export function regionKeyParts(key: string): RegionKeyParts | null {
   const [order, name, index, ...rest] = key.split(':');
   if (name === undefined || rest.length > 0 || !DIGITS.test(order)) return null;
-  if (index === undefined) return { name };
-  return DIGITS.test(index) ? { name, index: Number(index) } : null;
+  if (index === undefined) return { order: Number(order), name };
+  return DIGITS.test(index) ? { order: Number(order), name, index: Number(index) } : null;
 }
 
 /** The markdown of each region such a key names, under its name, the entries of a repeated one as an array in order. */

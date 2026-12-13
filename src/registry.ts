@@ -74,7 +74,9 @@ type RegionDefinition<D extends object> = BlockDefinitionCommon<D> & {
    * other inline content of a paragraph, and stored in `data` under its name as markdown, a repeated one as an array of
    * strings. The components get a `Region` to place each one, and the block is drawn always editing unless
    * `alwaysEditing` is false. A definition with regions may leave out both components: the canvas then draws its regions
-   * one under the other. The canvas reads them when it mounts.
+   * one under the other. The canvas reads them when it mounts. A name is not empty and holds no colon. In a shared
+   * document a block's regions are kept by their place in the definition, so add new ones at the end and do not
+   * reorder, rename or remove them.
    */
   regions?: RegionDeclarations;
 } & (

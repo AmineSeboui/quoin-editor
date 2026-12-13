@@ -21,13 +21,25 @@ export type DeclaredRegion = {
   readonly max: number;
 };
 
-export function declaredRegions(regions: RegionDeclarations): DeclaredRegion[] {
-  return Object.entries(regions).map(([name, declaration], order) => {
-    const repeat = declaration.repeat === true;
-    const min = repeat ? Math.max(0, Math.floor(declaration.min ?? 1)) : 1;
-    const max = repeat ? Math.max(min, declaration.max ?? Infinity) : 1;
-    return { name, order, repeat, min, max };
-  });
+// A name that is empty or holds a colon would make a key read back as another region's, so its text would be lost.
+const usable = (type: string) => (name: string) => {
+  if (name !== '' && !name.includes(':')) return true;
+  devWarn(
+    `the block type "${type}" leaves out its region "${name}", since a region's name is not empty and holds no colon.`,
+  );
+  return false;
+};
+
+export function declaredRegions(regions: RegionDeclarations, type: string): DeclaredRegion[] {
+  return Object.keys(regions)
+    .filter(usable(type))
+    .map((name, order) => {
+      const declaration = regions[name];
+      const repeat = declaration.repeat === true;
+      const min = repeat ? Math.max(0, Math.floor(declaration.min ?? 1)) : 1;
+      const max = repeat ? Math.max(min, declaration.max ?? Infinity) : 1;
+      return { name, order, repeat, min, max };
+    });
 }
 
 export const regionKey = ({ order, name }: DeclaredRegion, index?: number): string =>

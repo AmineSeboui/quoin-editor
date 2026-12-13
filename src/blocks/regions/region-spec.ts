@@ -31,12 +31,24 @@ function regionsOf(declared: readonly DeclaredRegion[], data: Data, parse: (mark
 
 export const orderedKeys = (block: EngineBlock): string[] => Object.keys(block.regions).sort(compareRegionNames);
 
-function regionData(declared: readonly DeclaredRegion[], block: EngineBlock, ctx: CodecContext): Data {
-  const byName = new Map(declared.map((region) => [region.name, region]));
-  const placed = Object.entries(block.regions).filter(([key]) => {
+// A shared document keeps a region under the key it was written with, so a definition that moved the region since
+// finds it under an older order beside an empty one of its own. The text wins over the empty region, wherever it is.
+function keysOf(region: DeclaredRegion, block: EngineBlock): string[] {
+  const byOrder = new Map<number, string[]>();
+  for (const key of Object.keys(block.regions)) {
     const parts = regionKeyParts(key);
-    return parts !== null && byName.get(parts.name)?.repeat === (parts.index !== undefined);
-  });
+    if (parts?.name !== region.name || region.repeat !== (parts.index !== undefined)) continue;
+    byOrder.set(parts.order, [...(byOrder.get(parts.order) ?? []), key]);
+  }
+  const own = byOrder.get(region.order) ?? [];
+  byOrder.delete(region.order);
+  const others = [...byOrder.entries()].sort(([a], [b]) => a - b).map(([, keys]) => keys);
+  const found = [own, ...others].filter((keys) => keys.length > 0);
+  return found.find((keys) => keys.some((key) => block.regions[key].length > 0)) ?? found[0] ?? [];
+}
+
+function regionData(declared: readonly DeclaredRegion[], block: EngineBlock, ctx: CodecContext): Data {
+  const placed = declared.flatMap((region) => keysOf(region, block)).map((key) => [key, block.regions[key]]);
   const data: Data = Object.fromEntries(declared.map(({ name, repeat }) => [name, repeat ? [] : '']));
   return {
     ...data,

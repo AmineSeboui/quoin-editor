@@ -111,7 +111,7 @@ describe('QuoinView', () => {
     ];
     const renderMath = (latex: string, { displayMode }: { displayMode: boolean }) => `<k data-d="${displayMode}">${latex}</k>`;
     expect(renderToStaticMarkup(<QuoinView blocks={blocks} renderMath={renderMath} />)).toBe(
-      '<div class="quoin-view"><div data-math=""><k data-d="true">x</k></div><p>a <span data-math=""><k data-d="false">y</k></span> b</p></div>',
+      '<div class="quoin-view"><div data-math="" dir="ltr"><k data-d="true">x</k></div><p>a <span data-math="" dir="ltr"><k data-d="false">y</k></span> b</p></div>',
     );
   });
 

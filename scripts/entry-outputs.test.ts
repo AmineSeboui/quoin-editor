@@ -70,11 +70,11 @@ describe('the package entry list', () => {
       .filter((entry) => entry.total !== undefined && !localeEntries.includes(entry))
       .map(({ name, total }) => [name, total]);
     expect(totals).toEqual([
-      ['index', 168_000],
-      ['headless', 78_200],
-      ['engine', 56_300],
+      ['index', 168_100],
+      ['headless', 78_300],
+      ['engine', 56_400],
       ['view', 23_100],
-      ['diff', 27_800],
+      ['diff', 27_900],
       ['docx', 26_400],
       ['pdf', incrementalBudget(32_870)],
     ]);

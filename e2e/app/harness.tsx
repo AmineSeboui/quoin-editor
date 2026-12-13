@@ -117,6 +117,10 @@ const docs: Record<string, QuoinBlock[]> = {
     { id: 'm', type: 'MATH', data: { latex: '\\int_0^1 x\\,dx' } },
     { id: 'q', type: 'MARKDOWN', data: { markdown: 'Below the equation' } },
   ],
+  'math-arabic': [
+    { id: 'p', type: 'MARKDOWN', data: { markdown: 'نعتبر الدالة $f(x)=2x-1$ هنا' } },
+    { id: 'm', type: 'MATH', data: { latex: '2x-1' } },
+  ],
   mention: [
     { id: 'p', type: 'MARKDOWN', data: { markdown: 'Ask [@Ada Lovelace](mention:user:1) today' } },
     { id: 'q', type: 'MARKDOWN', data: { markdown: 'Below the mention' } },

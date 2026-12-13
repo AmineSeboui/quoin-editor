@@ -24,14 +24,14 @@ export const incrementalBudget = (measured) => Math.max(Math.round(measured * 1.
 export const featureEntries = [
   { name: 'table', source: 'src/table.ts', client: true, added: incrementalBudget(10_017) },
   { name: 'embed', source: 'src/embed.ts', client: true, added: incrementalBudget(4_499) },
-  { name: 'math', source: 'src/math.ts', client: true, added: incrementalBudget(4_421) },
+  { name: 'math', source: 'src/math.ts', client: true, added: incrementalBudget(6_285) },
   { name: 'diagram', source: 'src/diagram.ts', client: true, added: incrementalBudget(562) },
   { name: 'toc', source: 'src/toc.ts', client: true, added: incrementalBudget(1_803) },
   { name: 'mention', source: 'src/mention.ts', client: true, added: incrementalBudget(2_837) },
   { name: 'emoji', source: 'src/emoji.ts', client: true, added: incrementalBudget(3_149) },
   { name: 'find', source: 'src/find.ts', client: true, added: incrementalBudget(4_341) },
   { name: 'stats', source: 'src/stats.ts', client: true, added: incrementalBudget(1_742) },
-  { name: 'columns', source: 'src/columns.ts', client: true, added: incrementalBudget(2_614) },
+  { name: 'columns', source: 'src/columns.ts', client: true, added: incrementalBudget(2_582) },
 ];
 
 /**
@@ -52,24 +52,24 @@ export const lazyChunks = [
  * @type {PackageEntry[]}
  */
 export const localeEntries = [
-  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_001) },
-  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_704) },
-  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_721) },
-  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(5_730) },
-  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_450) },
-  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_714) },
-  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_015) },
+  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_313) },
+  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_930) },
+  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_957) },
+  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(5_975) },
+  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_710) },
+  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_951) },
+  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_262) },
 ];
 
 /** @type {PackageEntry[]} */
 export const packageEntries = [
-  { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 168_000 },
-  { name: 'headless', source: 'src/headless.ts', client: true, total: 78_200 },
-  { name: 'engine', source: 'src/engine/index.ts', client: false, total: 56_300 },
+  { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 168_100 },
+  { name: 'headless', source: 'src/headless.ts', client: true, total: 78_300 },
+  { name: 'engine', source: 'src/engine/index.ts', client: false, total: 56_400 },
   // Read-only React for a server, which loads it alone: the markdown parser it shares with the engine is most of it.
   { name: 'view', source: 'src/view-static/index.ts', client: false, total: 23_100 },
   // The changes between two versions, drawn with the view's node tree: loaded alone, like the view.
-  { name: 'diff', source: 'src/diff/index.ts', client: false, total: 27_800 },
+  { name: 'diff', source: 'src/diff/index.ts', client: false, total: 27_900 },
   // Word documents written in a browser, a worker or Node, loaded alone like the view: most of it is the block reading.
   { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_400 },
   ...localeEntries,
@@ -88,5 +88,5 @@ export const packageEntries = [
   // The pane reads the document through the markdown serialiser the main entry already holds.
   { name: 'source', source: 'src/source.ts', client: true, added: incrementalBudget(770) },
   ...featureEntries,
-  { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(32_754) },
+  { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(34_570) },
 ];

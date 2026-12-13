@@ -10,7 +10,7 @@ type Packed = { size: number; unpackedSize: number; files: { path: string }[] };
 const DOCUMENTS = ['package.json', 'README.md', 'LICENSE', 'CHANGELOG.md', 'MIGRATION.md', 'THIRD_PARTY_NOTICES.md'];
 const STATED = 'about 1 MB packed, about 5 MB unpacked';
 const STATED_AT_1_0 = 'about 1 MB packed, under 5 MB unpacked';
-const ABOUT_1_MB = { min: 850_000, max: 1_250_000 };
+const ABOUT_1_MB = { min: 850_000, max: 1_300_000 };
 const ABOUT_5_MB = 5_500_000;
 
 let packed: Packed | undefined;

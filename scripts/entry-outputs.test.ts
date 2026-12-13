@@ -73,7 +73,7 @@ describe('the package entry list', () => {
       ['index', 166_300],
       ['headless', 77_300],
       ['engine', 55_600],
-      ['view', 22_500],
+      ['view', 22_214],
       ['diff', 27_300],
       ['docx', 26_200],
       ['pdf', incrementalBudget(32_923)],

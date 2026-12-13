@@ -3,7 +3,7 @@ import type { EngineBlock } from '../model/types';
 import { alignAttr, colorAttrs, indentAttr } from './block-attrs';
 import { headingId, headingLevel } from './headings';
 import { inlineOf, type BlockView, type HtmlEnv } from './html-env';
-import { element, nodeText, type Attr, type HtmlNode } from './html-node';
+import { element, LEFT_TO_RIGHT, nodeText, type Attr, type HtmlNode } from './html-node';
 import { bookmarkNode, embedNode, fileNode, imageNode } from './media-nodes';
 import { tableNode } from './table-node';
 import { tocNode } from './toc-node';
@@ -50,8 +50,9 @@ function codeNode(block: EngineBlock, view: BlockView): HtmlNode {
 
 function mathNode(block: EngineBlock, view: BlockView, env: HtmlEnv): HtmlNode {
   const latex = str(block.attrs.latex);
-  if (!env.renderMath) return element('pre', [indentAttr(view.excess)], [latex]);
-  return element('div', [['data-math', ''], indentAttr(view.excess)], [], env.renderMath(latex, { displayMode: true }));
+  if (!env.renderMath) return element('pre', [LEFT_TO_RIGHT, indentAttr(view.excess)], [latex]);
+  const attrs: Attr[] = [['data-math', ''], LEFT_TO_RIGHT, indentAttr(view.excess)];
+  return element('div', attrs, [], env.renderMath(latex, { displayMode: true }));
 }
 
 function toggleNode(block: EngineBlock, view: BlockView, env: HtmlEnv): HtmlNode {

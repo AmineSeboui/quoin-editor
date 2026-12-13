@@ -24,7 +24,7 @@ export const incrementalBudget = (measured) => Math.max(Math.round(measured * 1.
 export const featureEntries = [
   { name: 'table', source: 'src/table.ts', client: true, added: incrementalBudget(10_017) },
   { name: 'embed', source: 'src/embed.ts', client: true, added: incrementalBudget(4_499) },
-  { name: 'math', source: 'src/math.ts', client: true, added: incrementalBudget(4_421) },
+  { name: 'math', source: 'src/math.ts', client: true, added: incrementalBudget(6_285) },
   { name: 'diagram', source: 'src/diagram.ts', client: true, added: incrementalBudget(562) },
   { name: 'toc', source: 'src/toc.ts', client: true, added: incrementalBudget(1_803) },
   { name: 'mention', source: 'src/mention.ts', client: true, added: incrementalBudget(2_837) },
@@ -51,24 +51,24 @@ export const lazyChunks = [
  * @type {PackageEntry[]}
  */
 export const localeEntries = [
-  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(6_708) },
-  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_483) },
-  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_494) },
-  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(5_499) },
-  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_212) },
-  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_480) },
-  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(5_804) },
+  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_191) },
+  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_817) },
+  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_847) },
+  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(5_867) },
+  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_597) },
+  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_839) },
+  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_166) },
 ];
 
 /** @type {PackageEntry[]} */
 export const packageEntries = [
   { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 169_300 },
-  { name: 'headless', source: 'src/headless.ts', client: true, total: 77_300 },
-  { name: 'engine', source: 'src/engine/index.ts', client: false, total: 55_600 },
+  { name: 'headless', source: 'src/headless.ts', client: true, total: 77_500 },
+  { name: 'engine', source: 'src/engine/index.ts', client: false, total: 55_900 },
   // Read-only React for a server, which loads it alone: the markdown parser it shares with the engine is most of it.
   { name: 'view', source: 'src/view-static/index.ts', client: false, total: 23_500 },
   // The changes between two versions, drawn with the view's node tree: loaded alone, like the view.
-  { name: 'diff', source: 'src/diff/index.ts', client: false, total: 28_000 },
+  { name: 'diff', source: 'src/diff/index.ts', client: false, total: 28_100 },
   // Word documents written in a browser, a worker or Node, loaded alone like the view: most of it is the block reading.
   { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_500 },
   ...localeEntries,
@@ -79,7 +79,7 @@ export const packageEntries = [
   // Collaborators drawn in the canvas: a client entry, apart from the adapter, which a worker or a server can load alone.
   { name: 'presence', source: 'src/presence.ts', client: true, added: incrementalBudget(4_870) },
   // Threads the host keeps, which no catalogue option could carry, so it stays out of the catalogue as presence does.
-  { name: 'comments', source: 'src/comments.ts', client: true, added: incrementalBudget(8_089) },
+  { name: 'comments', source: 'src/comments.ts', client: true, added: incrementalBudget(8_056) },
   // The host's model streams through a callback no catalogue option could carry, so it stays out as comments do.
   { name: 'ai', source: 'src/ai.ts', client: true, added: incrementalBudget(11_655) },
   // The hook alone: the grammars it loads build into the prism-grammars chunk, which it leaves out of its measure.
@@ -87,5 +87,5 @@ export const packageEntries = [
   // The pane reads the document through the markdown serialiser the main entry already holds.
   { name: 'source', source: 'src/source.ts', client: true, added: incrementalBudget(770) },
   ...featureEntries,
-  { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(30_078) },
+  { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(32_322) },
 ];

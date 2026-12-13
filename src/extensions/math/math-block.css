@@ -68,3 +68,23 @@
   border: 1px dashed var(--quoin-border);
   border-radius: calc(var(--quoin-radius) - 2px);
 }
+
+.quoin .quoin-math-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem;
+}
+
+.quoin .quoin-math-glyph::before {
+  content: attr(data-glyph);
+}
+
+.quoin .quoin-math-glyph {
+  font-family: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+  font-size: 0.9375rem;
+  font-weight: 400;
+}
+
+.quoin .quoin-math-input {
+  width: 100%;
+}

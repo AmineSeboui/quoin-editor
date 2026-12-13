@@ -13,7 +13,7 @@ describe('QuoinView and a block whose definition declares regions', () => {
     const html = renderToStaticMarkup(<QuoinView blocks={blocks} blockTypes={[quiz]} renderMath={renderMath} />);
     expect(html).toContain('<div>Which is <strong>bold</strong>?</div>');
     expect(html).toContain('<ul aria-label="Options"><li><div>');
-    expect(html).toContain('<i>x^2</i>');
+    expect(html).toContain('<span data-math="" dir="ltr"><i>x^2</i></span>');
     expect(html).toContain('<li><div>b</div></li>');
   });
 

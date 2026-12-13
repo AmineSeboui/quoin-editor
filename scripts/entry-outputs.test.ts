@@ -71,10 +71,10 @@ describe('the package entry list', () => {
       .map(({ name, total }) => [name, total]);
     expect(totals).toEqual([
       ['index', 169_300],
-      ['headless', 77_300],
-      ['engine', 55_600],
+      ['headless', 77_500],
+      ['engine', 55_900],
       ['view', 23_500],
-      ['diff', 28_000],
+      ['diff', 28_100],
       ['docx', 26_500],
       ['pdf', incrementalBudget(32_870)],
     ]);

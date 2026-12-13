@@ -17,6 +17,6 @@ export function MathOutput({ feature, latex, displayMode }: MathOutputProps) {
     [renderMath, latex, displayMode],
   );
   if (latex === '') return <p className="quoin-math-empty">{labels.emptyEquation}</p>;
-  if (html === null) return <pre className="quoin-math-source">{latex}</pre>;
-  return <div className="quoin-math-rendered" dangerouslySetInnerHTML={{ __html: html }} />;
+  if (html === null) return <pre className="quoin-math-source" dir="ltr">{latex}</pre>;
+  return <div className="quoin-math-rendered" dir="ltr" dangerouslySetInnerHTML={{ __html: html }} />;
 }

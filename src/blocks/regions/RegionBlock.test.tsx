@@ -1,6 +1,8 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { resetDevWarnings } from '../../dev-warn';
+import { mathExtension } from '../../extensions/math/math-extension';
+import { fakeRenderMath } from '../../extensions/math/math-test-canvas';
 import { mountCanvas, paragraph, testBlockTypes } from '../test-support/test-canvas';
 import { card, quiz, quizBlock } from '../test-support/quiz';
 
@@ -34,6 +36,16 @@ describe('a block whose definition declares regions', () => {
     const option = screen.getByRole('textbox', { name: 'Option 1' });
     expect(option.querySelector('[data-latex="x^2"], [data-quoin-atom="math"]')).not.toBeNull();
     expect(within(shell('q')).getAllByRole('textbox')).toHaveLength(3);
+  });
+
+  it('runs the math of a region left to right, as in a paragraph', () => {
+    mountCanvas([quizBlock('q', 'Which?', ['$x^2$', 'b'])], {
+      blockTypes,
+      extensions: [mathExtension({ renderMath: fakeRenderMath })],
+    });
+    const formula = screen.getByRole('textbox', { name: 'Option 1' }).querySelector('[data-quoin-atom="math"]');
+    expect(formula).toHaveAttribute('dir', 'ltr');
+    expect(formula?.querySelector('.fake-math')).toHaveTextContent('x^2');
   });
 
   it('gives back each region as markdown through onChange, keeping the rest of the data', () => {

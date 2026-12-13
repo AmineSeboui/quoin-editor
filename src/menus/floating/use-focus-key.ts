@@ -3,7 +3,7 @@ import { listen } from '../../view/dom/listen';
 import { interceptKeys } from '../../view/input/intercept-keys';
 import { useIsomorphicLayoutEffect } from '../../view/react/use-isomorphic-layout-effect';
 
-const isFocusKey = (event: KeyboardEvent) =>
+export const isFocusKey = (event: KeyboardEvent) =>
   event.key === 'F10' && event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 
 /**

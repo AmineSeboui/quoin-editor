@@ -31,6 +31,7 @@ export const featureEntries = [
   { name: 'emoji', source: 'src/emoji.ts', client: true, added: incrementalBudget(3_149) },
   { name: 'find', source: 'src/find.ts', client: true, added: incrementalBudget(4_341) },
   { name: 'stats', source: 'src/stats.ts', client: true, added: incrementalBudget(1_742) },
+  { name: 'columns', source: 'src/columns.ts', client: true, added: incrementalBudget(2_582) },
 ];
 
 /**
@@ -51,26 +52,26 @@ export const lazyChunks = [
  * @type {PackageEntry[]}
  */
 export const localeEntries = [
-  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_191) },
-  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_817) },
-  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_847) },
-  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(5_867) },
-  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_597) },
-  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_839) },
-  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_166) },
+  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_313) },
+  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_930) },
+  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_957) },
+  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(5_975) },
+  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_710) },
+  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_951) },
+  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_262) },
 ];
 
 /** @type {PackageEntry[]} */
 export const packageEntries = [
-  { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 166_300 },
-  { name: 'headless', source: 'src/headless.ts', client: true, total: 77_300 },
-  { name: 'engine', source: 'src/engine/index.ts', client: false, total: 55_600 },
+  { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 168_100 },
+  { name: 'headless', source: 'src/headless.ts', client: true, total: 78_300 },
+  { name: 'engine', source: 'src/engine/index.ts', client: false, total: 56_400 },
   // Read-only React for a server, which loads it alone: the markdown parser it shares with the engine is most of it.
-  { name: 'view', source: 'src/view-static/index.ts', client: false, total: 22_214 },
+  { name: 'view', source: 'src/view-static/index.ts', client: false, total: 23_100 },
   // The changes between two versions, drawn with the view's node tree: loaded alone, like the view.
-  { name: 'diff', source: 'src/diff/index.ts', client: false, total: 27_300 },
+  { name: 'diff', source: 'src/diff/index.ts', client: false, total: 27_900 },
   // Word documents written in a browser, a worker or Node, loaded alone like the view: most of it is the block reading.
-  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 25_891 },
+  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_400 },
   ...localeEntries,
   // PDF files written in a browser, a worker or Node, loaded alone like the Word export, which shares its block reading.
   { name: 'pdf', source: 'src/pdf/index.ts', client: false, total: incrementalBudget(32_870) },
@@ -87,5 +88,5 @@ export const packageEntries = [
   // The pane reads the document through the markdown serialiser the main entry already holds.
   { name: 'source', source: 'src/source.ts', client: true, added: incrementalBudget(770) },
   ...featureEntries,
-  { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(32_322) },
+  { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(34_570) },
 ];

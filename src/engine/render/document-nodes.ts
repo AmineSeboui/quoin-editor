@@ -1,12 +1,11 @@
 import { sanitizeHref } from '../markdown/urls';
 import type { QuoinBlock } from '../model/quoin-block';
 import { createSchema } from '../schema/create-schema';
-import { groupBlocks } from './block-groups';
 import { blockNode } from './block-node';
+import { flowNodes } from './column-nodes';
 import { coreEmbedProviders } from './embed-providers';
 import { engineBlocksOf } from './engine-blocks';
 import { firstNamed } from './first-named';
-import { groupNodes } from './group-nodes';
 import type { BlockRenderer, HtmlEnv } from './html-env';
 import type { HtmlNode } from './html-node';
 import type { HTMLOptions } from './to-html';
@@ -25,5 +24,5 @@ export function documentNodes(blocks: readonly QuoinBlock[], options: HTMLOption
     taskLabel: firstNamed(options.taskLabel, 'Task'),
     frameTitle: options.frameTitle ?? String,
   };
-  return groupNodes(groupBlocks(engine), env, render);
+  return flowNodes(engine, env, render);
 }

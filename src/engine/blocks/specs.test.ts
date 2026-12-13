@@ -29,6 +29,10 @@ describe('core block specs', () => {
     ['BOOKMARK', { url: 'https://a.b', title: 'A' }],
     ['MATH', { latex: '\\frac{a}{b}' }],
     ['TOC', {}],
+    ['COLUMNS', { widths: [0.4, 0.6] }],
+    ['COLUMNS', {}],
+    ['COLUMN_BREAK', {}],
+    ['COLUMNS_END', {}],
   ])('%s keeps canonical data %j', (type, data) => {
     expect(roundTrip(type, data)).toEqual(data);
   });
@@ -70,5 +74,13 @@ describe('core block specs', () => {
     });
     expect(md.splitAttrs!({ kind: 'task', checked: true })).toEqual({ type: 'MARKDOWN', attrs: { kind: 'task', checked: false } });
     expect(md.splitAttrs!({ kind: 'ordered', start: 5 })).toEqual({ type: 'MARKDOWN', attrs: { kind: 'ordered' } });
+  });
+});
+
+describe('the columns specs', () => {
+  it('drop stored widths that cannot be read as fractions of a row', () => {
+    for (const widths of [[], [0.5, -0.5], [1, 1, 1, 1], ['half', 'half'], 'wide']) {
+      expect(roundTrip('COLUMNS', { widths })).toEqual({});
+    }
   });
 });

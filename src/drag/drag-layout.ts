@@ -3,26 +3,23 @@ import { movedBlockIds } from '../engine/commands/move-blocks-to';
 import { inlineDirection, type InlineDirection } from '../ui/direction';
 import type { ViewController } from '../view';
 import { visibleBlockIndexes } from '../view/navigation/visible-blocks';
-import type { DropCandidate } from './drop-target';
+import { dragLanes, type DragLane, type DrawnCandidate } from './drag-lanes';
 
 export type DragBox = { top: number; left: number; width: number };
 
-type Measured = DropCandidate & { shell: HTMLElement; end: number };
+type Measured = DrawnCandidate & { shell: HTMLElement };
 
 /** The drawn blocks at the start of a drag, in coordinates relative to the editor root's padding box. */
 export type DragLayout = {
-  blocks: readonly DropCandidate[];
+  /** The document's flow, then each column a drop can land in. */
+  lanes: readonly DragLane[];
   /** The dragged shells that fit in the viewport, and the box they cover, in viewport coordinates. */
   ghostShells: readonly HTMLElement[];
   ghost: DragBox;
   /** Where the text of the first dragged block starts, which is where the pointer's indent is measured from. */
   draggedStart: number;
-  /** The x the furthest block reaches on the side its lines end, where the drop line ends. */
-  end: number;
   indentStep: number;
   direction: InlineDirection;
-  /** The index among the blocks that stay that a drop in this gap between drawn blocks moves the dragged ones to. */
-  toIndex(gap: number): number;
 };
 
 export function rootOrigin(root: HTMLElement): { x: number; y: number } {
@@ -101,16 +98,18 @@ export function measureDrag(controller: ViewController, root: HTMLElement, ids: 
   const step = indentStep(first.shell, rtl);
   const rest = doc.blocks.filter((block) => !moved.has(block.id));
   const restIndex = new Map(rest.map((block, index) => [block.id, index]));
-  const staying = blocks.filter((block) => !block.dragged);
   const ghostSpan = spanBetween(first.start, furthestEnd(dragged, rtl));
+  const boxOf = (element: Element) => {
+    const box = element.getBoundingClientRect();
+    return { left: box.left - origin.x, right: box.right - origin.x, top: box.top - origin.y, bottom: box.bottom - origin.y };
+  };
+  const restLength = rest.length;
   return {
-    blocks,
+    lanes: dragLanes({ doc, root, drawn: blocks, moved, restIndex, restLength, boxOf, rtl }),
     ghostShells: dragged.filter((block) => block.top - first.top < viewport).map((block) => block.shell),
     ghost: { top: first.top + origin.y, left: ghostSpan.left + origin.x, width: ghostSpan.width },
     draggedStart: first.start + (rtl ? -1 : 1) * first.indent * step,
-    end: furthestEnd(blocks, rtl),
     indentStep: step,
     direction,
-    toIndex: (gap) => (gap < staying.length ? (restIndex.get(staying[gap].id) ?? rest.length) : rest.length),
   };
 }

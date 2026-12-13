@@ -51,6 +51,11 @@ export const everyBlockDocument: QuoinBlock[] = [
   { id: 'page', type: 'EMBED', data: { url: 'https://quoin.dev/page' } },
   { id: 'bookmark', type: 'BOOKMARK', data: { url: 'https://quoin.dev/docs', title: 'Quoin & docs' } },
   { id: 'math', type: 'MATH', data: { latex: 'e^{i\\pi} + 1 = 0' } },
+  { id: 'columns', type: 'COLUMNS', data: { widths: [0.4, 0.6] } },
+  { id: 'left', type: 'MARKDOWN', data: { markdown: 'Left column' } },
+  { id: 'cut', type: 'COLUMN_BREAK', data: {} },
+  { id: 'right', type: 'MARKDOWN', data: { markdown: '- right item' } },
+  { id: 'columns-end', type: 'COLUMNS_END', data: {} },
   { id: 'custom', type: 'CHART', data: { points: [1, 2] }, indent: 1 },
 ];
 

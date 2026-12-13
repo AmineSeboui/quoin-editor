@@ -18,10 +18,10 @@ const COLLABORATION = 13_000;
 describe('the budgets of the platform entries', () => {
   it('hold the collaboration, comments and AI entries to what each added to the main entry when it landed', () => {
     expect(['yjs', 'presence', 'comments', 'ai'].map(budgetOf)).toEqual([
-      { added: incrementalBudget(8_498) },
-      { added: incrementalBudget(4_870) },
-      { added: incrementalBudget(7_770) },
-      { added: incrementalBudget(11_655) },
+      { added: incrementalBudget(8_477) },
+      { added: incrementalBudget(4_813) },
+      { added: incrementalBudget(8_026) },
+      { added: incrementalBudget(11_602) },
     ]);
   });
 });

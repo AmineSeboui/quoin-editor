@@ -71,12 +71,14 @@ describe('the math editor, when something outside it is pressed', () => {
 });
 
 describe('the math editor and its keys', () => {
-  it('moves between its field and Save with Tab, and stores the LaTeX on Tab out of either end', async () => {
+  it('moves between its palette, its field and Save with Tab, and stores the LaTeX on Tab out of either end', async () => {
     const { user, latex, sink } = await editing('b');
     await user.tab();
     expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus();
     await user.tab({ shift: true });
     expect(field()).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole('button', { name: 'Fraction' })).toHaveFocus();
     await user.tab({ shift: true });
     expect(latex()).toBe('ab');
     expect(field()).toBeNull();

@@ -6,6 +6,7 @@ describe('createSchema', () => {
     const schema = createSchema();
     expect([...schema.blocks.keys()]).toEqual([
       'MARKDOWN', 'CALLOUT', 'CODE', 'IMAGE', 'FILE', 'DIVIDER', 'TOGGLE', 'TABLE', 'EMBED', 'BOOKMARK', 'MATH', 'TOC',
+      'COLUMNS', 'COLUMN_BREAK', 'COLUMNS_END',
     ]);
     expect(schema.marks.get('link')).toEqual({ type: 'link', inclusive: false });
     expect(schema.marks.get('bold')).toEqual({ type: 'bold', inclusive: true });

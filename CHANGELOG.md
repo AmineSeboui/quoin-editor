@@ -2,6 +2,16 @@
 
 Every release of `quoin-editor` is listed here, newest first, in the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 1.0.0 the package follows [semantic versioning](https://semver.org/): a breaking change waits for the next major version. Until then, Quoin was 0.x and a minor version could contain breaking changes; those known at release were marked "Breaking". The 0.x sections are kept as they were released, "Docs" headings included. Moving from 0.4 to 1.0, and from 1.x to 2.0, is covered step by step in [MIGRATION.md](MIGRATION.md). Review finding ids such as F-17 are those of the 0.4.0 review in [#73](https://github.com/AmineSeboui/quoin-editor/issues/73).
 
+## Unreleased
+
+### Added
+- `quoin-editor/columns`, with `columnsExtension`: blocks side by side in two or three columns. The slash commands Two columns and Three columns put a group of columns where the slash was, each column with a paragraph to write in. A handle in the gap between two columns shares out their width, by pointer or with the arrow keys, and the width is stored as a fraction of the row. Mod+Shift with the left or right arrow moves the selected blocks to the column on that side, and the block menu offers the same moves. Blocks are dragged into, out of and between columns by their handle as anywhere else. A click in an empty column gives it a paragraph. Columns follow the page's direction, so on a right-to-left page the first column is on the right. The labels are English by default and translated in all seven packs as `arColumnsLabels` and the others. `catalogue` includes it.
+- Groups of columns are stored in the document as three blocks with no content of their own: `COLUMNS`, with the widths as `data.widths`, `COLUMN_BREAK` between two columns, and `COLUMNS_END`. The blocks of each column sit between them in order, so undo, copy and paste, and collaboration need nothing new, and a host that reads the blocks one by one still finds every block in order. Every Quoin surface reads them without the extension: the canvas, read-only or not, `QuoinView` and `toHTML` draw the columns side by side, in the page's direction, and stack them one under the other when the row is narrower than `--quoin-columns-stack` (30rem by default), on screen and on paper alike. Markdown writes each column after the other between `<!-- quoin:COLUMNS ... -->`, `<!-- quoin:COLUMN_BREAK ... -->` and `<!-- quoin:COLUMNS_END ... -->` comments, the first carrying the widths, which read back to the same blocks. Word and PDF files write the columns one after the other.
+
+### Known limits
+- A group of columns cannot go inside another, and the slash commands are not offered inside a column.
+- A group whose `COLUMNS_END` is missing, as when a delete takes only part of it, is drawn as ordinary blocks, one after the other. A selection that covers every block of a group takes its markers too, so deleting, moving, duplicating or copying it takes the whole group.
+
 ## 2.5.0 (2026-11-17)
 
 ### Added

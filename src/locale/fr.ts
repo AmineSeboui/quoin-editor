@@ -1,4 +1,5 @@
 export { frAiLabels } from './fr/ai';
+export { frColumnsLabels } from './fr/columns';
 export { frCommentsLabels } from './fr/comments';
 export { frLabels } from './fr/core';
 export { frDiagramLabels } from './fr/diagram';

@@ -1,3 +1,4 @@
+import { isColumnMarker } from '../blocks/column-groups';
 import { requireBlockIndex } from '../model/doc';
 import type { EngineBlock, Pos } from '../model/types';
 import type { Schema } from '../schema/types';
@@ -64,6 +65,8 @@ export const deleteAtStart: Command = (state, dispatch) => {
     return false;
   } else if (hidden !== null) {
     joinIntoSummary(tr, schema, doc.blocks[hidden], block);
+  } else if (isColumnMarker(previous)) {
+    return true;
   } else if (isTextFlow(schema, previous)) {
     joinInto(tr, schema, previous, block);
   } else {
@@ -82,6 +85,7 @@ export const deleteAtEnd: Command = (state, dispatch) => {
   const nextIndex = isClosedToggle(block) ? descendantsEnd(doc, index) : index + 1;
   const next = doc.blocks[nextIndex];
   if (next === undefined) return false;
+  if (isColumnMarker(next)) return true;
   const tr = new Transaction(state).setMeta(LINE_JOIN, true);
   if (isTextFlow(schema, next) && nextIndex > index + 1) {
     joinIntoSummary(tr, schema, block, next);

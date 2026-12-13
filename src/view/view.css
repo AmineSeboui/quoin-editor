@@ -48,6 +48,25 @@
   outline: 2px solid transparent;
 }
 
+/* Each column grows by its share of the row from a basis that is negative while the row is wider than the stacking
+   width and huge below it, so the columns wrap one under the other without a media query. */
+.quoin [data-quoin-columns] {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2rem;
+  row-gap: 1rem;
+  margin-inline-start: calc(var(--quoin-columns-indent, 0) * 1.5rem);
+}
+
+.quoin [data-quoin-column] {
+  flex: 1 1 calc((var(--quoin-columns-stack, 30rem) - 100%) * 999);
+  min-width: 0;
+}
+
+.quoin [data-quoin-column] > [data-quoin-block] {
+  margin-inline-start: calc((var(--quoin-indent, 0) - var(--quoin-columns-indent, 0)) * 1.5rem);
+}
+
 .quoin[data-quoin-cross] [data-quoin-host]::selection,
 .quoin[data-quoin-cross] [data-quoin-host] ::selection {
   background: transparent;

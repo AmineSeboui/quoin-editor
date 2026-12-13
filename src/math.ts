@@ -4,5 +4,5 @@
 import './index';
 
 export { mathExtension, type MathOptions } from './extensions/math/math-extension';
-export type { RenderMath } from './extensions/math/math-feature';
-export { englishMathLabels, type MathLabels } from './extensions/math/math-labels';
+export type { MathInputProps, RenderMath } from './extensions/math/math-feature';
+export { englishMathLabels, type MathLabels, type MathPaletteItem } from './extensions/math/math-labels';

@@ -1,9 +1,9 @@
-import { isColumnMarker } from '../blocks/column-groups';
+import { COLUMNS, COLUMNS_END, isColumnMarker } from '../blocks/column-groups';
 import { requireBlockIndex } from '../model/doc';
 import type { EngineBlock, Pos } from '../model/types';
 import type { Schema } from '../schema/types';
 import type { EditorState } from '../state/editor-state';
-import { isCollapsed, nodeSelection, primaryRegion, startOf, textSelection } from '../state/selection';
+import { endOf, isCollapsed, nodeSelection, primaryRegion, startOf, textSelection } from '../state/selection';
 import { Transaction } from '../state/transaction';
 import { removeBlocksStep } from '../transform/block-steps';
 import { replaceInlineStep } from '../transform/replace-inline-step';
@@ -48,6 +48,15 @@ function joinIntoSummary(tr: Transaction, schema: Schema, summary: EngineBlock, 
   tr.setSelection(textSelection({ block: summary.id, region, offset }));
 }
 
+// Only an empty line crosses into a group of columns, and only when the column it meets has a block to take the caret.
+const crossesInto = (block: EngineBlock, region: string, marker: EngineBlock, type: string, column?: EngineBlock) =>
+  marker.type === type && regionLength(block, region) === 0 && column !== undefined && !isColumnMarker(column);
+
+function removeLine(tr: Transaction, index: number): void {
+  tr.step(removeBlocksStep(index, 1));
+  capIndents(tr, index);
+}
+
 export const deleteAtStart: Command = (state, dispatch) => {
   const caret = textCaret(state);
   if (caret === null || caret.pos.offset !== 0) return false;
@@ -66,7 +75,9 @@ export const deleteAtStart: Command = (state, dispatch) => {
   } else if (hidden !== null) {
     joinIntoSummary(tr, schema, doc.blocks[hidden], block);
   } else if (isColumnMarker(previous)) {
-    return true;
+    if (!crossesInto(block, pos.region, previous, COLUMNS_END, doc.blocks[index - 2])) return true;
+    removeLine(tr, index);
+    tr.setSelection(endOf(tr.doc, schema, doc.blocks[hidingToggle(doc, index - 1) ?? index - 2].id));
   } else if (isTextFlow(schema, previous)) {
     joinInto(tr, schema, previous, block);
   } else {
@@ -85,17 +96,18 @@ export const deleteAtEnd: Command = (state, dispatch) => {
   const nextIndex = isClosedToggle(block) ? descendantsEnd(doc, index) : index + 1;
   const next = doc.blocks[nextIndex];
   if (next === undefined) return false;
-  if (isColumnMarker(next)) return true;
   const tr = new Transaction(state).setMeta(LINE_JOIN, true);
-  if (isTextFlow(schema, next) && nextIndex > index + 1) {
+  if (isColumnMarker(next)) {
+    const first = doc.blocks[nextIndex + 1];
+    if (!isParagraph(block) || !crossesInto(block, pos.region, next, COLUMNS, first)) return true;
+    removeLine(tr, index);
+    tr.setSelection(startOf(tr.doc, schema, first.id));
+  } else if (isTextFlow(schema, next) && nextIndex > index + 1) {
     joinIntoSummary(tr, schema, block, next);
   } else if (isTextFlow(schema, next)) {
     joinInto(tr, schema, block, next);
   } else {
-    if (isParagraph(block) && pos.offset === 0) {
-      tr.step(removeBlocksStep(index, 1));
-      capIndents(tr, index);
-    }
+    if (isParagraph(block) && pos.offset === 0) removeLine(tr, index);
     tr.setSelection(nodeSelection(next.id));
   }
   dispatch?.(tr);

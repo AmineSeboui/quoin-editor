@@ -2,6 +2,11 @@
 
 Every release of `quoin-editor` is listed here, newest first, in the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 1.0.0 the package follows [semantic versioning](https://semver.org/): a breaking change waits for the next major version. Until then, Quoin was 0.x and a minor version could contain breaking changes; those known at release were marked "Breaking". The 0.x sections are kept as they were released, "Docs" headings included. Moving from 0.4 to 1.0, and from 1.x to 2.0, is covered step by step in [MIGRATION.md](MIGRATION.md). Review finding ids such as F-17 are those of the 0.4.0 review in [#73](https://github.com/AmineSeboui/quoin-editor/issues/73).
 
+## Unreleased
+
+### Fixed
+- A formula reads left to right on a right to left page. Inline math and `MATH` blocks took the direction of the page, so on an Arabic or Hebrew page, or among Arabic or Hebrew words on any page, the HTML `renderMath` returned was laid out backwards: `f(x)=2x-1` read `1 − 2x = f(x)` and a limit showed its fraction before `lim`. Every formula, and the LaTeX shown when there is no renderer, now carries `dir="ltr"`, which also sets it apart from the words around it, on the canvas, in `QuoinView` and in what `toHTML` writes. The words around a formula keep the direction of the page.
+
 ## 2.5.0 (2026-11-17)
 
 ### Added

@@ -49,7 +49,7 @@ describe('toHTML', () => {
         '<pre><code class="language-ts">a &lt; b</code></pre>' +
         '<details><summary>More</summary><p>inside</p></details>' +
         '<table><thead><tr><th>h1</th><th style="text-align:right">h2</th></tr></thead><tbody><tr><td>1</td><td style="text-align:right">2</td></tr></tbody></table>' +
-        '<div data-math=""><k>x</k></div>',
+        '<div data-math="" dir="ltr"><k>x</k></div>',
     );
   });
 

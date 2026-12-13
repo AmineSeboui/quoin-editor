@@ -23,6 +23,8 @@ const textOf = (nodes: readonly HtmlNode[]): string =>
 /** The text of nodes on one line, without their markup. */
 export const nodeText = (nodes: readonly HtmlNode[]): string => textOf(nodes).replace(/\s+/g, ' ').trim();
 
+export const LEFT_TO_RIGHT: Attr = ['dir', 'ltr'];
+
 export const element = (tag: string, attrs: readonly Attr[] = [], children: HtmlNode[] = [], html?: string): HtmlElement => ({
   tag,
   attrs,

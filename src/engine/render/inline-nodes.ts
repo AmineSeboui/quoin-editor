@@ -1,7 +1,7 @@
 import { dataAttributes } from '../markdown/inline/data-attributes';
 import { sameMark } from '../model/marks';
 import type { AtomNode, Inline, Mark } from '../model/types';
-import { element, type HtmlNode } from './html-node';
+import { element, LEFT_TO_RIGHT, type Attr, type HtmlNode } from './html-node';
 import { markElement } from './mark-node';
 
 export type InlineHtmlOptions = {
@@ -15,10 +15,10 @@ function atomNode(node: AtomNode, options: InlineHtmlOptions): HtmlNode {
   }
   if (node.type === 'math') {
     const latex = attrs.latex ?? '';
-    const math: [string, string] = ['data-math', ''];
+    const math: Attr[] = [['data-math', ''], LEFT_TO_RIGHT];
     return options.renderMath
-      ? element('span', [math], [latex], options.renderMath(latex, { displayMode: false }))
-      : element('span', [math], [latex]);
+      ? element('span', math, [latex], options.renderMath(latex, { displayMode: false }))
+      : element('span', math, [latex]);
   }
   return element('span', [['data-atom', node.type], ...dataAttributes(attrs)]);
 }

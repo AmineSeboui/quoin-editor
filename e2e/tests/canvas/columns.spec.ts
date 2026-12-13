@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { host, shell } from '../../support/block';
-import { backThroughText, backward, forward, inlineX, onward } from '../../support/direction';
+import { backward, forward, inlineX, lineStart, onward } from '../../support/direction';
 import { blocks, caretSettled, openEditor } from '../../support/editor';
 import { chooseCommand } from '../../support/slash';
 
@@ -78,7 +78,7 @@ test('a column takes typing, the arrows walk from one column to the next, Backsp
   await expect(page.locator('[data-quoin-column="0"]')).toHaveText('Left');
   await expect(page.locator('[data-quoin-column="1"]')).toHaveText('Right');
   await expect.poll(async () => (await blocks(page)).find(({ id }) => id === second.id)?.data).toEqual({ markdown: 'Right' });
-  for (let press = 0; press < 'Right'.length; press++) await page.keyboard.press(backThroughText());
+  await host(page, second.id).click({ position: await lineStart(host(page, second.id), 8) });
   await page.keyboard.press('Backspace');
   await expect(page.locator('[data-quoin-column="1"]')).toHaveText('Right');
   await expect.poll(async () => (await order(page)).filter((entry) => entry.startsWith('COLUMN')).length).toBe(3);

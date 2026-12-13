@@ -96,7 +96,7 @@ describe('toHTML structure blocks', () => {
   });
 
   it('writes math as an escaped pre without a host renderer', () => {
-    expect(html(b('MATH', { latex: 'x < y' }))).toBe('<pre>x &lt; y</pre>');
+    expect(html(b('MATH', { latex: 'x < y' }))).toBe('<pre dir="ltr">x &lt; y</pre>');
   });
 
   it('writes tables without a header, with only a header, and empty', () => {

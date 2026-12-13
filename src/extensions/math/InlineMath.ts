@@ -9,6 +9,7 @@ export function inlineMathRenderer({ labels, renderMath }: MathFeature): AtomRen
     const latex = node.attrs.latex ?? '';
     const html = latex === '' ? null : renderedMath(renderMath, latex, false);
     element.className = 'quoin-math-inline';
+    if (latex !== '') element.dir = 'ltr';
     if (html !== null) element.innerHTML = html;
     else {
       element.classList.add(latex === '' ? 'quoin-math-empty' : 'quoin-math-source');

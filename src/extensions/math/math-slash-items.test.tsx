@@ -50,7 +50,13 @@ describe('the Inline equation command', () => {
 
   it.each([
     ['Escape', (canvas: ReturnType<typeof slash>) => canvas.key('Escape', {}, canvas.field()!)],
-    ['Tab', (canvas: ReturnType<typeof slash>) => canvas.key('Tab', { shiftKey: true }, canvas.field()!)],
+    [
+      'Tab',
+      (canvas: ReturnType<typeof slash>) => {
+        canvas.key('Tab', { shiftKey: true }, canvas.field()!);
+        canvas.key('Tab', { shiftKey: true });
+      },
+    ],
     [
       'a press outside',
       (canvas: ReturnType<typeof slash>) => {

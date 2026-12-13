@@ -73,9 +73,9 @@ describe('inline nodes written as HTML', () => {
   });
 
   it('writes math as escaped latex, or through the host renderer for inline display', () => {
-    expect(inlineToHTML([atom('math', { latex: 'x < y' })])).toBe('<span data-math="">x &lt; y</span>');
+    expect(inlineToHTML([atom('math', { latex: 'x < y' })])).toBe('<span data-math="" dir="ltr">x &lt; y</span>');
     const renderMath = vi.fn((latex: string) => `<k>${latex}</k>`);
-    expect(inlineToHTML([atom('math', { latex: 'x' })], { renderMath })).toBe('<span data-math=""><k>x</k></span>');
+    expect(inlineToHTML([atom('math', { latex: 'x' })], { renderMath })).toBe('<span data-math="" dir="ltr"><k>x</k></span>');
     expect(renderMath).toHaveBeenCalledWith('x', { displayMode: false });
   });
 

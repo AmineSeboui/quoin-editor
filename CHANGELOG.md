@@ -2,6 +2,16 @@
 
 Every release of `quoin-editor` is listed here, newest first, in the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 1.0.0 the package follows [semantic versioning](https://semver.org/): a breaking change waits for the next major version. Until then, Quoin was 0.x and a minor version could contain breaking changes; those known at release were marked "Breaking". The 0.x sections are kept as they were released, "Docs" headings included. Moving from 0.4 to 1.0, and from 1.x to 2.0, is covered step by step in [MIGRATION.md](MIGRATION.md). Review finding ids such as F-17 are those of the 0.4.0 review in [#73](https://github.com/AmineSeboui/quoin-editor/issues/73).
 
+## Unreleased
+
+### Added
+- The math editor has a palette over its LaTeX field, so a formula can be written without knowing LaTeX: fraction, square root, nth root, power, subscript, limit, sum, integral, vector, open interval `]a;b[`, absolute value, ℝ, ∞, ≤, ≥, ≠, ∈, ∥, angle and degree. A template is written at the caret with the selected LaTeX in its first placeholder, and the caret in the first one still empty. Tab and Shift+Tab then move through its placeholders and on to its end, before going on to Save or the palette as they did, and a template written in a placeholder takes that placeholder's place among the others. The palette is one tab stop: Shift+Tab from the field reaches it, Alt+F10 reaches it keeping the caret where it was, and the arrows, Home and End walk it. Each button is named for screen readers and shows its name in a tooltip. `mathExtension` takes `palette: false` to leave it out.
+- The palette's names are the new optional math labels `palette` and `paletteItems`, translated in all seven packs; a complete translation written before them still compiles and names the palette in English. `MathPaletteItem` names the templates.
+- `mathExtension` takes `mathInput`, a component drawn in place of the LaTeX field and the palette, so a host can plug in a visual editor such as MathLive. It gets the LaTeX as `value`, reports changes through `onChange`, is told `displayMode`, and puts `id` on the element that takes focus, which the editor focuses as it opens and its label names; `labelId` is there for an `aria-labelledby`. Enter, Mod+Enter, Tab and Escape keep their meaning in it unless it handles them first. `MathInputProps` types it.
+
+### Fixed
+- A formula reads left to right on a right to left page. Inline math and `MATH` blocks took the direction of the page, so on an Arabic or Hebrew page, or among Arabic or Hebrew words on any page, the HTML `renderMath` returned was laid out backwards: `f(x)=2x-1` read `1 − 2x = f(x)` and a limit showed its fraction before `lim`. Every formula, and the LaTeX shown when there is no renderer, now carries `dir="ltr"`, which also sets it apart from the words around it, on the canvas, in `QuoinView` and in what `toHTML` writes. The words around a formula keep the direction of the page.
+
 ## 2.5.0 (2026-11-17)
 
 ### Added

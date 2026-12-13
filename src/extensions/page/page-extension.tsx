@@ -24,7 +24,10 @@ export type PageOptions = {
   header?: PageSlot;
   /** Drawn in the bottom margin of every page, or of the first only. */
   footer?: PageSlot;
-  /** The block types that may run on from the foot of one page to the next; every other block moves to the next whole. */
+  /**
+   * The block types that may run on from the foot of one page to the next, and `COLUMNS` for a group of columns; every
+   * other block, and every other group, moves to the next whole.
+   */
   splitBlocks?: readonly string[];
   /** What to draw in the margin at the end of the lines, level with a block, such as a note; nothing for null. */
   blockAside?: (block: QuoinBlock) => ReactNode;

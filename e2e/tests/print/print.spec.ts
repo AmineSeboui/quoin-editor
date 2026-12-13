@@ -62,6 +62,30 @@ test('moves a block to the next page whole unless its type may split', async ({ 
   expect(pageHolding(split, 'line39')).toBe(1);
 });
 
+const inColumn = (at: number) => ({ id: `c${at}`, type: 'MARKDOWN', data: { markdown: `Col${at}x ${WORDS} Fin${at}x` } });
+
+// Two columns of `count` paragraphs each.
+const columns = (count: number) => [
+  { id: 'g', type: 'COLUMNS', data: {} },
+  ...Array.from({ length: count }, (_, at) => inColumn(at)),
+  { id: 'k', type: 'COLUMN_BREAK', data: {} },
+  ...Array.from({ length: count }, (_, at) => inColumn(count + at)),
+  { id: 'e', type: 'COLUMNS_END', data: {} },
+];
+
+test('prints a group of columns side by side, whole on the next page unless COLUMNS may split', async ({ page }) => {
+  const blocks = [...paragraphs(7), ...columns(3)];
+  const whole = await printed(page, { blocks });
+  const marks = ['Col0x', 'Fin2x', 'Col3x', 'Fin5x'];
+  expect(marks.map((mark) => pageHolding(whole, mark))).toEqual([1, 1, 1, 1]);
+  const [left, right] = [whole[1].at('Col0x')!, whole[1].at('Col3x')!];
+  expect(Math.abs(left.top - right.top)).toBeLessThan(2);
+  expect(right.x).toBeGreaterThan(left.x + 100);
+  const split = await printed(page, { blocks, splitBlocks: ['COLUMNS'] });
+  expect(pageHolding(split, 'Col0x')).toBe(0);
+  expect(pageHolding(split, 'Fin5x')).toBe(1);
+});
+
 test('starts a new page after a page break', async ({ page }) => {
   const blocks = [...paragraphs(2), { id: 'break', type: 'PAGE_BREAK', data: {} }, ...paragraphs(1).map((block) => ({ ...block, id: 'last' }))];
   const pages = await printed(page, { blocks });

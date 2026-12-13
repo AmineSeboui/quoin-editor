@@ -6,7 +6,7 @@ import { pageGeometry, pageRule, type PageMargin, type PageSize } from '../page/
 import type { PageSlot } from '../page/page-slot';
 import { reactNodes } from '../view-static/html-to-react';
 import type { QuoinViewProps } from '../view-static/QuoinView';
-import { printRenderer } from './print-renderer';
+import { printedRows, printRenderer } from './print-renderer';
 
 export type QuoinPrintProps = QuoinViewProps & {
   /** The paper, A4 by default, as `toPdf` takes it. */
@@ -19,7 +19,10 @@ export type QuoinPrintProps = QuoinViewProps & {
   footer?: PageSlot;
   /** The direction of the document, inherited by default. */
   dir?: 'ltr' | 'rtl';
-  /** The block types that may break across two pages, such as a long `CODE` or `TABLE`; every other block moves whole. */
+  /**
+   * The block types that may break across two pages, such as a long `CODE` or `TABLE`, and `COLUMNS` for a group of
+   * columns; every other block, and every other group, moves whole.
+   */
   splitBlocks?: readonly string[];
 };
 
@@ -52,7 +55,7 @@ export function QuoinPrint({
 }: QuoinPrintProps) {
   const geometry = pageGeometry(pageSize, margin);
   const slots = new Map<HtmlElement, ReactNode>();
-  const nodes = documentNodes(blocks, options, printRenderer({ blockTypes, highlight }, splitBlocks, slots));
+  const nodes = printedRows(documentNodes(blocks, options, printRenderer({ blockTypes, highlight }, splitBlocks, slots)), splitBlocks);
   return (
     <div
       className={className ? `quoin-print ${className}` : 'quoin-print'}

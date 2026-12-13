@@ -39,6 +39,19 @@ describe('QuoinPrint', () => {
     );
   });
 
+  it('keeps a group of columns whole across a page break unless COLUMNS may split', () => {
+    const blocks = [
+      { id: 'g', type: 'COLUMNS', data: {} },
+      { id: 'a', type: 'MARKDOWN', data: { markdown: 'Left' } },
+      { id: 'k', type: 'COLUMN_BREAK', data: {} },
+      { id: 'b', type: 'MARKDOWN', data: { markdown: 'Right' } },
+      { id: 'e', type: 'COLUMNS_END', data: {} },
+    ];
+    const row = (html: string) => content(html).match(/<div data-columns="2"[^>]*>/)?.[0];
+    expect(row(renderToStaticMarkup(<QuoinPrint blocks={blocks} />))).toContain('data-quoin-print="whole"');
+    expect(row(renderToStaticMarkup(<QuoinPrint blocks={blocks} splitBlocks={['COLUMNS']} />))).toContain('data-quoin-print="split"');
+  });
+
   it('keeps each block whole across a page break unless its type may split', () => {
     const blocks = [
       { id: 'a', type: 'MARKDOWN', data: { markdown: 'One' } },

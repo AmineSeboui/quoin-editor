@@ -31,6 +31,17 @@ describe('paginateBlocks', () => {
     expect(layout.pages).toBe(2);
   });
 
+  it('moves a group of columns whole, and places the blocks in it on its page, level with where they sit in it', () => {
+    const inner = [
+      { id: 'b', offset: 0 },
+      { id: 'c', offset: 130 },
+    ];
+    const layout = paginateBlocks([block('a', 0, 600), block('g', 600, 300, { inner })], sheet);
+    expect(layout.starts).toEqual([{ id: 'g', page: 1, shift: 400 }]);
+    expect(layout.placed.get('b')).toEqual({ page: 1, y: 0 });
+    expect(layout.placed.get('c')).toEqual({ page: 1, y: 130 });
+  });
+
   it('starts a new page after a page break, though the block would fit', () => {
     const layout = paginateBlocks([block('a', 0, 100), block('break', 100, 20), block('b', 120, 100, { breakBefore: true })], sheet);
     expect(layout.starts).toEqual([{ id: 'b', page: 1, shift: 880 }]);

@@ -77,7 +77,7 @@ describe('the package entry list', () => {
       ['diff', 27_900],
       ['docx', 26_400],
       ['pdf', incrementalBudget(33_079)],
-      ['print', incrementalBudget(23_713)],
+      ['print', incrementalBudget(23_769)],
     ]);
     expect(packageEntries[3]).toMatchObject({ source: 'src/view-static/index.ts', client: false });
     expect(packageEntries[4]).toMatchObject({ source: 'src/diff/index.ts', client: false });

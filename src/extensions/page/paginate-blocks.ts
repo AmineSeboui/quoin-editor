@@ -7,6 +7,8 @@ export type MeasuredBlock = {
   readonly breakBefore: boolean;
   /** Whether it may run on from the foot of one page to the next rather than move whole. */
   readonly splits: boolean;
+  /** The blocks inside it, as in a row of columns, each with its top in pixels from the top of the row. */
+  readonly inner?: readonly { readonly id: string; readonly offset: number }[];
 };
 
 /** From the top of one page's text to the next, and the height of a page's text, in pixels. */
@@ -45,6 +47,7 @@ export function paginateBlocks(blocks: readonly MeasuredBlock[], { pitch, conten
       y += shift;
     }
     placed.set(block.id, { page, y: y - page * pitch });
+    for (const { id, offset } of block.inner ?? []) placed.set(id, { page, y: y - page * pitch + offset });
     page = Math.max(page, Math.floor((y + block.height - EPSILON) / pitch));
   }
   return { starts, pages: page + 1, placed };

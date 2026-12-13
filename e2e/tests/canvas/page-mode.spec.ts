@@ -5,10 +5,13 @@ import { pageHolding, printedPages } from '../../support/printed-pdf';
 // A4 at 96 pixels an inch, with the default margin of an inch.
 const MARGIN = 96;
 
+type Box = { top: number; bottom: number; left: number; right: number };
+
 type Laid = {
-  sheets: { top: number; bottom: number; header: string | null; footer: string | null }[];
-  blocks: { id: string; top: number; bottom: number }[];
-  aside: { top: number; left: number; right: number } | null;
+  sheets: (Box & { header: string | null; footer: string | null })[];
+  blocks: (Box & { id: string })[];
+  inColumns: (Box & { id: string })[];
+  asides: (Box & { block: string })[];
   root: { left: number; right: number };
 };
 
@@ -25,18 +28,23 @@ const laidOut = (page: Page) =>
       const rect = element.getBoundingClientRect();
       return { top: rect.top - origin.top, bottom: rect.bottom - origin.top, left: rect.left, right: rect.right };
     };
-    const aside = root.querySelector('.quoin-page-aside');
     return {
       sheets: [...root.querySelectorAll('.quoin-page-sheet')].map((sheet) => ({
         ...box(sheet),
         header: sheet.querySelector('.quoin-page-header')?.textContent ?? null,
         footer: sheet.querySelector('.quoin-page-footer')?.textContent ?? null,
       })),
-      blocks: [...root.querySelectorAll<HTMLElement>(':scope > [data-quoin-block]')].map((shell) => ({
+      blocks: [...root.querySelectorAll<HTMLElement>(':scope > [data-quoin-block], :scope > [data-quoin-columns]')].map(
+        (laid) => ({ id: laid.dataset.blockId ?? laid.dataset.quoinColumns!, ...box(laid) }),
+      ),
+      inColumns: [...root.querySelectorAll<HTMLElement>('[data-quoin-column] > [data-quoin-block]')].map((shell) => ({
         id: shell.dataset.blockId!,
         ...box(shell),
       })),
-      aside: aside && box(aside),
+      asides: [...root.querySelectorAll<HTMLElement>('.quoin-page-aside')].map((aside) => ({
+        block: aside.dataset.block!,
+        ...box(aside),
+      })),
       root: { left: origin.left, right: origin.right },
     };
   });
@@ -62,9 +70,25 @@ test('lays the document out on sheets, each block inside the text of one, a page
   expect(laid.sheets.map(({ header }) => header)).toEqual(laid.sheets.map(() => 'Running head'));
   expect(laid.sheets.map(({ footer }) => footer)).toEqual(laid.sheets.map((_, at) => (at === 0 ? 'First foot' : null)));
   const noted = laid.blocks.find(({ id }) => id === 'p5')!;
-  expect(laid.aside!.top).toBeCloseTo(noted.top, 0);
-  if (rightToLeft()) expect(laid.aside!.right).toBeLessThanOrEqual(laid.root.left + MARGIN + 1);
-  else expect(laid.aside!.left).toBeGreaterThanOrEqual(laid.root.right - MARGIN - 1);
+  const note = laid.asides.find(({ block }) => block === 'p5')!;
+  expect(note.top).toBeCloseTo(noted.top, 0);
+  if (rightToLeft()) expect(note.right).toBeLessThanOrEqual(laid.root.left + MARGIN + 1);
+  else expect(note.left).toBeGreaterThanOrEqual(laid.root.right - MARGIN - 1);
+});
+
+test('moves a group of columns whole to the top of the next sheet, its columns side by side', async ({ page }) => {
+  await openPages(page);
+  const laid = await laidOut(page);
+  expect(outsideTheText(laid)).toEqual([]);
+  const at = laid.blocks.findIndex(({ id }) => id === 'columns');
+  const [before, row] = laid.blocks.slice(at - 1, at + 1);
+  expect(sheetOf(laid, row.top)).toBe(sheetOf(laid, before.top) + 1);
+  expect(row.top).toBeCloseTo(laid.sheets[sheetOf(laid, row.top)].top + MARGIN, 0);
+  const shell = (id: string) => laid.inColumns.find((block) => block.id === id)!;
+  expect(shell('c0').top).toBeCloseTo(shell('c4').top, 0);
+  expect(rightToLeft() ? shell('c4').right <= shell('c0').left : shell('c0').right <= shell('c4').left).toBe(true);
+  expect(laid.inColumns.filter(({ top, bottom }) => top < row.top || bottom > row.bottom)).toEqual([]);
+  expect(laid.asides.find(({ block }) => block === 'c5')!.top).toBeCloseTo(shell('c5').top, 0);
 });
 
 test('lays the pages out again as the text grows', async ({ page }) => {
@@ -84,6 +108,11 @@ test('prints the pages it shows', async ({ page, browserName }) => {
   expect(printed).toHaveLength(laid.sheets.length);
   for (const block of laid.blocks.filter(({ id }) => /^p\d+$/.test(id))) {
     const at = block.id.slice(1);
+    expect(pageHolding(printed, `Start${at}x`), block.id).toBe(sheetOf(laid, block.top));
+    expect(pageHolding(printed, `End${at}x`), block.id).toBe(sheetOf(laid, block.top));
+  }
+  for (const block of laid.inColumns) {
+    const at = 100 + Number(block.id.slice(1));
     expect(pageHolding(printed, `Start${at}x`), block.id).toBe(sheetOf(laid, block.top));
     expect(pageHolding(printed, `End${at}x`), block.id).toBe(sheetOf(laid, block.top));
   }

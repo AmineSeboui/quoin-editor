@@ -21,4 +21,6 @@ export type Box = {
   readonly frames?: readonly Frame[];
   /** The id of the heading this box starts, which a link to it lands on. */
   readonly anchor?: string;
+  /** Ends its page, so the next box starts a new one. */
+  readonly pageBreak?: boolean;
 };

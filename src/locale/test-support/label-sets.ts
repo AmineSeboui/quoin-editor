@@ -7,6 +7,7 @@ import { englishEmojiLabels } from '../../extensions/emoji/emoji-labels';
 import { englishFindLabels } from '../../extensions/find/find-labels';
 import { englishMathLabels } from '../../extensions/math/math-labels';
 import { englishMentionLabels } from '../../extensions/mention/mention-labels';
+import { englishPageLabels } from '../../extensions/page/page-labels';
 import { englishPresenceLabels } from '../../extensions/presence/presence-labels';
 import { englishSourceLabels } from '../../extensions/source/source-labels';
 import { englishStatsLabels } from '../../extensions/stats/stats-labels';
@@ -29,6 +30,7 @@ export const LABEL_SETS = [
   { name: 'find', suffix: 'FindLabels', english: englishFindLabels },
   { name: 'math', suffix: 'MathLabels', english: englishMathLabels },
   { name: 'mention', suffix: 'MentionLabels', english: englishMentionLabels },
+  { name: 'page', suffix: 'PageLabels', english: englishPageLabels },
   { name: 'presence', suffix: 'PresenceLabels', english: englishPresenceLabels },
   { name: 'source', suffix: 'SourceLabels', english: englishSourceLabels },
   { name: 'stats', suffix: 'StatsLabels', english: englishStatsLabels },

@@ -75,9 +75,9 @@ describe('the package entry list', () => {
       ['engine', 55_600],
       ['view', 22_214],
       ['diff', 26_990],
-      ['docx', 25_891],
+      ['docx', 26_200],
       ['pdf', incrementalBudget(32_870)],
-      ['print', incrementalBudget(22_989)],
+      ['print', incrementalBudget(23_121)],
     ]);
     expect(packageEntries[3]).toMatchObject({ source: 'src/view-static/index.ts', client: false });
     expect(packageEntries[4]).toMatchObject({ source: 'src/diff/index.ts', client: false });
@@ -108,7 +108,7 @@ describe('the package entry list', () => {
     expect(packageEntries.slice(6, 6 + localeEntries.length)).toEqual(localeEntries);
   });
 
-  it('publishes the Yjs adapter, presence, comments, AI, highlighting, the source pane, every feature, then the catalogue, held to what they add', () => {
+  it('publishes the Yjs adapter, presence, comments, AI, highlighting, the source pane, pages, every feature, then the catalogue, held to what they add', () => {
     const optIn = packageEntries.filter((entry) => entry.added !== undefined);
     expect(optIn.map(({ name }) => name)).toEqual([
       'yjs',
@@ -117,6 +117,7 @@ describe('the package entry list', () => {
       'ai',
       'highlight',
       'source',
+      'page',
       ...featureEntries.map(({ name }) => name),
       'catalogue',
     ]);
@@ -142,6 +143,7 @@ describe('the sources of the opt-in entries', () => {
       { name: 'presence', source: 'src/presence.ts' },
       { name: 'comments', source: 'src/comments.ts' },
       { name: 'ai', source: 'src/ai.ts' },
+      { name: 'page', source: 'src/page.ts' },
     ].map(({ name, source }) => [name, source]),
   )('%s starts with the client directive, then imports the whole main entry', (_, source) => {
     const code = sourceOf(source);

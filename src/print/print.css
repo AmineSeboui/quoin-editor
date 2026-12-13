@@ -48,6 +48,10 @@
   break-inside: avoid;
 }
 
+.quoin-print [data-type="PAGE_BREAK"] {
+  break-after: page;
+}
+
 @media print {
   .quoin-print-header[data-pages="every"],
   .quoin-print-footer[data-pages="every"] {

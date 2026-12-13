@@ -70,12 +70,12 @@ export const packageEntries = [
   // The changes between two versions, drawn with the view's node tree: loaded alone, like the view.
   { name: 'diff', source: 'src/diff/index.ts', client: false, total: 26_990 },
   // Word documents written in a browser, a worker or Node, loaded alone like the view: most of it is the block reading.
-  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 25_891 },
+  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_200 },
   ...localeEntries,
   // PDF files written in a browser, a worker or Node, loaded alone like the Word export, which shares its block reading.
   { name: 'pdf', source: 'src/pdf/index.ts', client: false, total: incrementalBudget(32_870) },
   // A document on paper for a browser to print, drawn by the view's renderer: loaded alone, like the view.
-  { name: 'print', source: 'src/print/index.ts', client: false, total: incrementalBudget(22_989) },
+  { name: 'print', source: 'src/print/index.ts', client: false, total: incrementalBudget(23_121) },
   // Measured as what it adds to the main entry, like a feature: the engine entry it loads is a part of the main entry.
   { name: 'yjs', source: 'src/yjs.ts', client: false, added: incrementalBudget(8_498) },
   // Collaborators drawn in the canvas: a client entry, apart from the adapter, which a worker or a server can load alone.
@@ -88,6 +88,8 @@ export const packageEntries = [
   { name: 'highlight', source: 'src/highlight.ts', client: true, added: incrementalBudget(612) },
   // The pane reads the document through the markdown serialiser the main entry already holds.
   { name: 'source', source: 'src/source.ts', client: true, added: incrementalBudget(770) },
+  // The canvas in pages changes the whole layout, so it stays out of the catalogue, which turns every feature on.
+  { name: 'page', source: 'src/page.ts', client: true, added: incrementalBudget(2_666) },
   ...featureEntries,
   { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(30_078) },
 ];

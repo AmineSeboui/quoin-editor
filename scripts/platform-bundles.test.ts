@@ -16,6 +16,7 @@ const OWN: Record<string, readonly string[]> = {
   docx: ['wordprocessingml', 'word/document.xml'],
   pdf: ['/FlateDecode', 'Identity-H'],
   print: ['quoin-print-sheet', 'data-quoin-print'],
+  page: ['quoin-page-sheet', 'data-quoin-page-start'],
 };
 
 const files = [...CORE, ...Object.keys(OWN)].map((name) => `${name}.js`);

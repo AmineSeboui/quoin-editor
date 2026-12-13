@@ -13,6 +13,7 @@ const PINNED: Readonly<Record<string, { load: () => Promise<object>; exports: re
     load: () => import('./source'),
     exports: ['QuoinSource', 'useEditorSource', 'blockLines', 'englishSourceLabels'],
   },
+  page: { load: () => import('./page'), exports: ['pageExtension', 'englishPageLabels'] },
   table: {
     load: () => import('./table'),
     exports: [

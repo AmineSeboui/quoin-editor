@@ -8,6 +8,8 @@ const WORDS = Array.from({ length: 40 }, () => 'words').join(' ');
 const paragraphs = (count: number) =>
   Array.from({ length: count }, (_, at) => ({ id: `p${at}`, type: 'MARKDOWN', data: { markdown: `Start${at}x ${WORDS} End${at}x` } }));
 
+test.skip(({ browserName }) => browserName !== 'chromium', 'Only Chromium prints a page to PDF for a test to read');
+
 async function printed(page: Page, props: QuoinPrintProps) {
   await page.goto('/');
   await page.setContent(printPage(renderToString(createElement(QuoinPrint, props))));
@@ -58,6 +60,14 @@ test('moves a block to the next page whole unless its type may split', async ({ 
   const split = await printed(page, { blocks, splitBlocks: ['CODE'] });
   expect(pageHolding(split, 'line0')).toBe(0);
   expect(pageHolding(split, 'line39')).toBe(1);
+});
+
+test('starts a new page after a page break', async ({ page }) => {
+  const blocks = [...paragraphs(2), { id: 'break', type: 'PAGE_BREAK', data: {} }, ...paragraphs(1).map((block) => ({ ...block, id: 'last' }))];
+  const pages = await printed(page, { blocks });
+  expect(pages).toHaveLength(2);
+  expect(pageHolding(pages, 'Start1x')).toBe(0);
+  expect(pages[1].text).toContain('Start0x');
 });
 
 test('sets a right to left document from the right margin', async ({ page }) => {

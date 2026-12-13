@@ -1,7 +1,8 @@
-import { createElement, type CSSProperties, type ReactNode } from 'react';
+import { createElement, type ReactNode } from 'react';
 import { documentNodes } from '../engine/render/document-nodes';
 import type { HtmlElement } from '../engine/render/html-node';
-import { pageGeometry, pageRule, type PageGeometry, type PageMargin, type PageSize } from '../page/page-geometry';
+import { PageBand } from '../page/page-band';
+import { pageGeometry, pageRule, type PageMargin, type PageSize } from '../page/page-geometry';
 import type { PageSlot } from '../page/page-slot';
 import { reactNodes } from '../view-static/html-to-react';
 import type { QuoinViewProps } from '../view-static/QuoinView';
@@ -23,22 +24,6 @@ export type QuoinPrintProps = QuoinViewProps & {
 };
 
 const pt = (points: number) => `${points}pt`;
-
-function band(kind: 'header' | 'footer', slot: PageSlot | undefined, { height, margin }: PageGeometry) {
-  if (!slot) return null;
-  const pages = slot.pages ?? 'every';
-  const style: CSSProperties = {
-    height: pt(kind === 'header' ? margin.top : margin.bottom),
-    paddingLeft: pt(margin.left),
-    paddingRight: pt(margin.right),
-  };
-  if (kind === 'footer' && pages === 'first') style.top = pt(height - margin.bottom);
-  return (
-    <div className={`quoin-print-${kind}`} data-pages={pages} style={style}>
-      {slot.content}
-    </div>
-  );
-}
 
 const spacer = (height: number) => (
   <tr>
@@ -76,7 +61,7 @@ export function QuoinPrint({
       style={{ width: pt(geometry.width) }}
     >
       <style dangerouslySetInnerHTML={{ __html: `${pageRule(geometry)}@media print{body{margin:0}}` }} />
-      {band('header', header, geometry)}
+      <PageBand kind="header" slot={header} geometry={geometry} />
       <table className="quoin-print-sheet" role="presentation">
         <thead aria-hidden="true">{spacer(geometry.margin.top)}</thead>
         <tfoot aria-hidden="true">{spacer(geometry.margin.bottom)}</tfoot>
@@ -88,7 +73,7 @@ export function QuoinPrint({
           </tr>
         </tbody>
       </table>
-      {band('footer', footer, geometry)}
+      <PageBand kind="footer" slot={footer} geometry={geometry} />
     </div>
   );
 }

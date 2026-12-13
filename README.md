@@ -65,6 +65,7 @@ What `onChange` hands you, and what you store:
 | `quoin-editor/table`, `/embed`, `/math`, `/diagram`, `/toc`, `/mention`, `/emoji`, `/find`, `/stats` | Opt-in features, each its own entry; `quoin-editor/catalogue` adds them all |
 | `quoin-editor/highlight` | Syntax colouring for code blocks, in every language the picker offers, fetched on demand |
 | `quoin-editor/source` | The document as the markdown it is stored as, read only, beside or below the canvas |
+| `quoin-editor/page` | The canvas on sheets of A4 or Letter, with page breaks, a header and a footer, printed as it shows |
 | `quoin-editor/yjs`, `/presence` | Real-time co-editing through your own Yjs provider, and collaborators' carets |
 | `quoin-editor/comments` | Comment threads anchored to text, kept in your store |
 | `quoin-editor/ai` | Your model's answers streamed into the document; Quoin never calls a model |

@@ -52,6 +52,11 @@ export function paginate(boxes: readonly Box[], geometry: PageGeometry, resource
   };
   open();
   boxes.forEach((box, at) => {
+    if (box.pageBreak) {
+      close();
+      open();
+      return;
+    }
     if (box.gap) {
       if (empty) return;
       if (y + box.height > bottom) {

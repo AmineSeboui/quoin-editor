@@ -8,6 +8,7 @@ export { frEmojiLabels } from './fr/emoji';
 export { frFindLabels } from './fr/find';
 export { frMathLabels } from './fr/math';
 export { frMentionLabels } from './fr/mention';
+export { frPageLabels } from './fr/page';
 export { frPresenceLabels } from './fr/presence';
 export { frSourceLabels } from './fr/source';
 export { frStatsLabels } from './fr/stats';

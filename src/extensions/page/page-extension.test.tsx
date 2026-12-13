@@ -24,7 +24,6 @@ describe('the page feature', () => {
   it('lays the canvas out on its paper, with the header of the first page', () => {
     const { root } = mountPages([paragraph('a', 'One')], { pageSize: 'letter', header: { content: 'Report', pages: 'first' } });
     const scope = root().dataset.quoinPage;
-    expect(scope).toMatch(/^\d+$/);
     const style = root().querySelector('style')!.textContent;
     expect(style).toContain(`.quoin-editor[data-quoin-page="${scope}"]{box-sizing:border-box;width:816px;padding:96px 96px 0 96px;`);
     expect(style).toContain('@page{size:612pt 792pt;margin:0}');
@@ -32,6 +31,16 @@ describe('the page feature', () => {
     expect(sheets).toHaveLength(1);
     expect(within(sheets[0] as HTMLElement).getByText('Report')).toHaveClass('quoin-page-header');
     expect(root().querySelector('.quoin-page-print .quoin-print-header')).toHaveAttribute('data-pages', 'first');
+  });
+
+  it('styles each canvas in pages on its own, when two share a document', () => {
+    const roots = [mountPages([paragraph('a', 'One')]), mountPages([paragraph('b', 'Two')], { pageSize: 'letter' })].map(
+      ({ root }) => root(),
+    );
+    for (const root of roots) {
+      const style = root.querySelector('style')!.textContent!;
+      expect([...document.querySelectorAll(style.slice(0, style.indexOf('{')))]).toEqual([root]);
+    }
   });
 
   it('inserts a page break from the slash menu, named and drawn with its label', () => {

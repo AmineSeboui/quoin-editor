@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 import { PageBand } from '../../page/page-band';
 import type { ViewController } from '../../view';
 import { PageAsides } from './PageAsides';
@@ -9,13 +9,11 @@ import { pageCss, paperOf } from './page-style';
 import { PageSheets } from './PageSheets';
 import { usePageLayout } from './use-page-layout';
 
-let scopes = 0;
-
 type PageOverlayProps = { controller: ViewController; settings: PageSettings };
 
 /** The canvas in pages: its style, the sheets behind it, the header and footer it prints, and the asides in its margin. */
 export function PageOverlay({ controller, settings }: PageOverlayProps) {
-  const [scope] = useState(() => String((scopes += 1)));
+  const scope = useId();
   const sheets = useRef<HTMLDivElement>(null);
   const layout = usePageLayout(controller, sheets, scope, settings);
   const { geometry, header, footer, blockAside } = settings;

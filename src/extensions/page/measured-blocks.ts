@@ -8,12 +8,12 @@ export const PAGE_BREAK = 'PAGE_BREAK';
  * a page was pushed down by is taken off it and every block after it.
  */
 export function measuredBlocks(root: HTMLElement, top: number, splitBlocks: readonly string[]): MeasuredBlock[] {
-  const style = root.ownerDocument.defaultView?.getComputedStyle;
+  const view = root.ownerDocument.defaultView;
   const blocks: MeasuredBlock[] = [];
   let pushed = 0;
   let previous = '';
   for (const shell of root.querySelectorAll<HTMLElement>(':scope > [data-quoin-block]')) {
-    if (style && shell.hasAttribute(PAGE_START)) pushed += parseFloat(style(shell).marginTop) || 0;
+    if (view && shell.hasAttribute(PAGE_START)) pushed += parseFloat(view.getComputedStyle(shell).marginTop) || 0;
     const type = shell.dataset.type ?? '';
     blocks.push({
       id: shell.dataset.blockId ?? '',

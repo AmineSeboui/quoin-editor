@@ -14,8 +14,9 @@ describe('the catalogue entry', () => {
       'emoji',
       'find',
       'stats',
+      'columns',
     ]);
-    const [table, embed, math, diagram, toc, mention, emoji, find, stats] = catalogue({
+    const [table, embed, math, diagram, toc, mention, emoji, find, stats, columns] = catalogue({
       table: { labels: { table: 'Tableau' } },
       embed: { labels: { embed: 'Int\u00e9grer' } },
       math: { renderMath: () => '<b>drawn</b>', labels: { inlineEquation: 'Formule' } },
@@ -25,6 +26,7 @@ describe('the catalogue entry', () => {
       emoji: { labels: { chooseIcon: "Choisir l'ic\u00f4ne" } },
       find: { labels: { findAndReplace: 'Rechercher' } },
       stats: { limit: 10, focusMode: true },
+      columns: { labels: { twoColumns: 'Deux colonnes' } },
     });
     expect((table.ui as ExtensionUI).slashItems?.map((item) => item.title)).toEqual(['Tableau']);
     expect((embed.ui as ExtensionUI).slashItems?.map((item) => item.title)).toEqual(['Int\u00e9grer', 'Bookmark']);
@@ -43,6 +45,7 @@ describe('the catalogue entry', () => {
       true,
       false,
     ]);
+    expect((columns.ui as ExtensionUI).slashItems?.map((item) => item.title)).toEqual(['Deux colonnes', 'Three columns']);
   });
 
   it('adds only the stats footer by default', () => {
@@ -61,6 +64,7 @@ describe('the catalogue entry', () => {
       'emoji',
       'find',
       'stats',
+      'columns',
     ]);
     const none = {
       table: false,
@@ -72,6 +76,7 @@ describe('the catalogue entry', () => {
       emoji: false,
       find: false,
       stats: false,
+      columns: false,
     } as const;
     expect(catalogue(none)).toEqual([]);
   });

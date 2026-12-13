@@ -1,4 +1,5 @@
 export { zhAiLabels } from './zh/ai';
+export { zhColumnsLabels } from './zh/columns';
 export { zhCommentsLabels } from './zh/comments';
 export { zhLabels } from './zh/core';
 export { zhDiagramLabels } from './zh/diagram';

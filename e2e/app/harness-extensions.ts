@@ -1,4 +1,5 @@
 import { catalogue } from 'quoin-editor/catalogue';
+import { columnsExtension } from 'quoin-editor/columns';
 import { embedExtension, type Unfurl } from 'quoin-editor/embed';
 import { emojiExtension } from 'quoin-editor/emoji';
 import { findExtension } from 'quoin-editor/find';
@@ -49,6 +50,7 @@ const features = () => [
   ...(params.get('embed') === '1' ? [embedExtension({ unfurl })] : []),
   ...(MATH === null ? [] : [mathExtension({ renderMath: mathRenderer() })]),
   ...(params.get('toc') === '1' ? [tocExtension()] : []),
+  ...(params.get('columns') === '1' ? [columnsExtension()] : []),
   ...(params.get('mention') === '1'
     ? [mentionExtension({ search: searchPeople, onOpen: (mention) => window.__quoin.opened?.push(mention) })]
     : []),

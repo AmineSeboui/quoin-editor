@@ -62,8 +62,19 @@ const paragraphs = (count: number): QuoinBlock[] =>
     data: { markdown: `Paragraph ${i} of a large document, with some words in it.` },
   }));
 
+// What a spec saved before it loaded the page again, as a host would store the blocks it was given.
+const stored = (): QuoinBlock[] => JSON.parse(sessionStorage.getItem('quoin-stored') ?? '[]') as QuoinBlock[];
+
 const docs: Record<string, QuoinBlock[]> = {
   empty: [],
+  stored: params.get('doc') === 'stored' ? stored() : [],
+  beside: [
+    { id: 'p', type: 'MARKDOWN', data: { markdown: 'A figure and its legend' } },
+    { id: 'img', type: 'IMAGE', data: { storageKey: 'fixture.png', alt: 'A red square', widthPercent: 100 } },
+    { id: 'l1', type: 'MARKDOWN', data: { markdown: '1. Red' } },
+    { id: 'l2', type: 'MARKDOWN', data: { markdown: '2. Square' } },
+    { id: 'slot', type: 'MARKDOWN', data: { markdown: '' } },
+  ],
   every: everyBlock,
   large: paragraphs(1000),
   forty: paragraphs(40),

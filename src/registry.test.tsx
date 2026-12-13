@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react';
 import { FileText } from './icons';
-import { defineBlock, blockByType, paletteBlocks, type AnyBlockDefinition } from './registry';
+import { defineBlock, blockByType, paletteBlocks, regionsOf, type AnyBlockDefinition } from './registry';
 import type { BlockEditorProps } from './types';
 
 const note = defineBlock({
@@ -141,5 +141,43 @@ describe('registry', () => {
     const Icon = dotted.icon;
     const { container } = render(<Icon className="size-4" aria-hidden />);
     expect(container.querySelector('svg')).toHaveClass('size-4');
+  });
+});
+
+describe('a definition that declares regions', () => {
+  it('gives its components a Region to place them with', () => {
+    const quiz = defineBlock<{ question: string; options: string[] }>({
+      type: 'QUIZ',
+      label: 'Quiz',
+      icon: FileText,
+      regions: { question: {}, options: { repeat: true, min: 2 } },
+      editor: ({ data, Region }) => (
+        <div>
+          <Region name="question" placeholder="Question" />
+          {data.options.map((_, index) => (
+            <Region key={index} name="options" index={index} />
+          ))}
+        </div>
+      ),
+      preview: ({ Region }) => <Region name="question" />,
+    });
+    expect(regionsOf(quiz)).toEqual({ question: {}, options: { repeat: true, min: 2 } });
+  });
+
+  it('may leave out both components, where one without regions may not', () => {
+    const card = defineBlock({ type: 'CARD', label: 'Card', icon: FileText, regions: { title: {}, body: {} } });
+    expect(card.editor).toBeUndefined();
+    // @ts-expect-error a definition without regions draws through an editor or a preview
+    defineBlock({ type: 'EMPTY', label: 'Empty', icon: FileText });
+  });
+
+  it('gives a definition without regions no Region', () => {
+    defineBlock({
+      type: 'PLAIN',
+      label: 'Plain',
+      icon: FileText,
+      // @ts-expect-error Region is passed only to the components of a definition that declares regions
+      editor: ({ Region }) => <Region name="text" />,
+    });
   });
 });

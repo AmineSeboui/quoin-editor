@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
+import type { RegionDeclarations } from './blocks/regions/region-declarations';
 import { devWarn } from './dev-warn';
-import type { BlockEditorProps, BlockPreviewProps } from './types';
+import type { BlockEditorProps, BlockPreviewProps, RegionProps } from './types';
 
 /** The fields every block definition carries, whatever it can do with its data. */
 type BlockDefinitionCommon<D extends object> = {
@@ -62,6 +63,29 @@ export type BlockDefinition<D extends object = Record<string, unknown>> =
       preview: ComponentType<BlockPreviewProps<D>>;
     });
 
+type WithRegion = { Region: ComponentType<RegionProps> };
+
+// A definition that declares regions: its components place them with `Region`, and with neither the canvas draws them
+// one under the other. `regions` is optional here so that a definition without it that fails to type fails here as it
+// does on its own, and its error is reported where it lies.
+type RegionDefinition<D extends object> = BlockDefinitionCommon<D> & {
+  /**
+   * The regions of text the block holds, by name, in reading order. Each is typed in place with the marks, math and
+   * other inline content of a paragraph, and stored in `data` under its name as markdown, a repeated one as an array of
+   * strings. The components get a `Region` to place each one, and the block is drawn always editing unless
+   * `alwaysEditing` is false. A definition with regions may leave out both components: the canvas then draws its regions
+   * one under the other. The canvas reads them when it mounts.
+   */
+  regions?: RegionDeclarations;
+} & (
+    | {
+        editor: ComponentType<BlockEditorProps<D> & WithRegion>;
+        preview?: ComponentType<BlockPreviewProps<D> & WithRegion>;
+      }
+    | { editor?: undefined; preview: ComponentType<BlockPreviewProps<D> & WithRegion> }
+    | { regions: RegionDeclarations; editor?: undefined; preview?: undefined }
+  );
+
 /** A definition with its data type erased, so definitions of different shapes compose in one array. */
 export type AnyBlockDefinition = BlockDefinition<Record<string, unknown>>;
 
@@ -74,11 +98,15 @@ export type AnyBlockDefinition = BlockDefinition<Record<string, unknown>>;
  *
  * `D` defaults to `Record<string, unknown>`, so a definition whose components take no
  * annotation still gets a usable `data` rather than a bare `object`.
+ *
+ * A definition that declares `regions` gives its components a `Region` to place each one.
  */
 export function defineBlock<D extends object = Record<string, unknown>>(
-  definition: BlockDefinition<D>,
-): AnyBlockDefinition {
-  return definition as unknown as AnyBlockDefinition;
+  definition: BlockDefinition<D> & { regions?: undefined },
+): AnyBlockDefinition;
+export function defineBlock<D extends object = Record<string, unknown>>(definition: RegionDefinition<D>): AnyBlockDefinition;
+export function defineBlock(definition: object): AnyBlockDefinition {
+  return definition as AnyBlockDefinition;
 }
 
 /** The definition for a type, or undefined; the last registration of a type wins, so a host can override a core block. */
@@ -91,6 +119,10 @@ export function blockByType(
   }
   return undefined;
 }
+
+/** The regions a definition declares, which its type leaves out so that definitions without them keep their shape. */
+export const regionsOf = (definition: AnyBlockDefinition): RegionDeclarations | undefined =>
+  (definition as { regions?: RegionDeclarations }).regions;
 
 /** The data a definition's `preview` and `editor` receive for what a block stores. */
 export function parsedData(definition: AnyBlockDefinition, data: Record<string, unknown>): Record<string, unknown> {

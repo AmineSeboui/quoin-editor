@@ -8,10 +8,11 @@ import { fixtureDataUrl } from './fixture-png';
 import { everyBlock } from './every-block-doc';
 import { EVERY_FEATURE, extensions } from './harness-extensions';
 import { noteDemo } from './note-demo';
+import { quizDemo } from './quiz-demo';
 import { tickDemo } from './tick-demo';
 import { timeEdits } from './time-edits';
 
-const blockTypes = EVERY_FEATURE ? coreBlocks : [...coreBlocks, bookmarkDemo, noteDemo, tickDemo];
+const blockTypes = EVERY_FEATURE ? coreBlocks : [...coreBlocks, bookmarkDemo, noteDemo, tickDemo, quizDemo];
 
 const params = new URLSearchParams(location.search);
 const READ_ONLY = params.get('readonly') === '1' || READER_COMMENTS;
@@ -206,6 +207,11 @@ const docs: Record<string, QuoinBlock[]> = {
     { id: 'p', type: 'MARKDOWN', data: { markdown: 'top' } },
     { id: 'tk', type: 'TICK_DEMO', data: { done: false } },
     { id: 'q', type: 'MARKDOWN', data: { markdown: 'bottom' } },
+  ],
+  quiz: [
+    { id: 'p', type: 'MARKDOWN', data: { markdown: 'Before the quiz' } },
+    { id: 'qz', type: 'QUIZ_DEMO', data: { question: 'Which is **bold**?', options: ['$x^2$', 'Plain'] } },
+    { id: 'r', type: 'MARKDOWN', data: { markdown: 'After the quiz' } },
   ],
   pinned: [
     { id: 'pn', type: 'NOTE_DEMO', data: { note: 'Pinned' } },

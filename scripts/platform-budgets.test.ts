@@ -20,7 +20,7 @@ describe('the budgets of the platform entries', () => {
     expect(['yjs', 'presence', 'comments', 'ai'].map(budgetOf)).toEqual([
       { added: incrementalBudget(8_498) },
       { added: incrementalBudget(4_870) },
-      { added: incrementalBudget(7_770) },
+      { added: incrementalBudget(8_089) },
       { added: incrementalBudget(11_655) },
     ]);
   });

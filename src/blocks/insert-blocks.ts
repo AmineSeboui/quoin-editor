@@ -4,7 +4,7 @@ import {
   replaceBlockStep,
   Transaction,
   type BlockAttrs,
-  type BlockFlow,
+  type BlockSpec,
   type Command,
   type EngineBlock,
   type EngineDoc,
@@ -91,8 +91,9 @@ export function insertBlocks(blocks: readonly NewBlock[], landing: Landing, anch
   };
 }
 
-function landingFor(flow: BlockFlow, hasEditor: boolean): Landing {
-  if (flow === 'text') return 'text';
+// A block whose regions a host declared takes typing in its first one, as a text block does.
+function landingFor({ flow, primaryRegion }: BlockSpec, hasEditor: boolean): Landing {
+  if (flow === 'text' || primaryRegion !== undefined) return 'text';
   return hasEditor ? 'editor' : 'line';
 }
 
@@ -102,7 +103,7 @@ function landingFor(flow: BlockFlow, hasEditor: boolean): Landing {
  */
 export function insertBlockToWrite(block: NewBlock, hasEditor: boolean, anchorId?: string): Command {
   return (state, dispatch) => {
-    const landing = landingFor(specFor(state.schema, block.type).flow, hasEditor);
+    const landing = landingFor(specFor(state.schema, block.type), hasEditor);
     return insertBlocks([block], landing, anchorId)(state, dispatch);
   };
 }

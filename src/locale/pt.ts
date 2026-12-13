@@ -1,4 +1,5 @@
 export { ptAiLabels } from './pt/ai';
+export { ptColumnsLabels } from './pt/columns';
 export { ptCommentsLabels } from './pt/comments';
 export { ptLabels } from './pt/core';
 export { ptDiagramLabels } from './pt/diagram';

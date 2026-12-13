@@ -23,6 +23,9 @@ const MARKERS: Readonly<Record<string, (doc: WordDocument) => boolean>> = {
   BOOKMARK: (doc) => doc.paragraphs.some(({ text }) => text === 'Quoin & docs'),
   MATH: (doc) => doc.paragraphs.some(({ text }) => text === 'e^{i\\pi} + 1 = 0'),
   CHART: (doc) => doc.paragraphs.some(({ text }) => text === '[CHART]'),
+  COLUMNS: (doc) => doc.paragraphs.some(({ text }) => text === 'Left column'),
+  COLUMN_BREAK: (doc) => doc.paragraphs.some(({ text }) => text === 'right item'),
+  COLUMNS_END: (doc) => !doc.paragraphs.some(({ text }) => text.startsWith('[COLUMN')),
 };
 
 describe('the blocks of a Word document', () => {

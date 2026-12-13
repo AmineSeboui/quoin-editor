@@ -31,6 +31,7 @@ export const featureEntries = [
   { name: 'emoji', source: 'src/emoji.ts', client: true, added: incrementalBudget(3_149) },
   { name: 'find', source: 'src/find.ts', client: true, added: incrementalBudget(4_341) },
   { name: 'stats', source: 'src/stats.ts', client: true, added: incrementalBudget(1_742) },
+  { name: 'columns', source: 'src/columns.ts', client: true, added: incrementalBudget(2_582) },
 ];
 
 /**
@@ -51,31 +52,31 @@ export const lazyChunks = [
  * @type {PackageEntry[]}
  */
 export const localeEntries = [
-  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_231) },
-  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_853) },
-  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_881) },
-  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(5_906) },
-  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_639) },
-  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_874) },
-  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_208) },
+  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_354) },
+  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_964) },
+  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_992) },
+  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(6_016) },
+  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_753) },
+  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_986) },
+  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_305) },
 ];
 
 /** @type {PackageEntry[]} */
 export const packageEntries = [
-  { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 166_300 },
-  { name: 'headless', source: 'src/headless.ts', client: true, total: 77_300 },
-  { name: 'engine', source: 'src/engine/index.ts', client: false, total: 55_600 },
+  { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 168_100 },
+  { name: 'headless', source: 'src/headless.ts', client: true, total: 78_300 },
+  { name: 'engine', source: 'src/engine/index.ts', client: false, total: 56_400 },
   // Read-only React for a server, which loads it alone: the markdown parser it shares with the engine is most of it.
-  { name: 'view', source: 'src/view-static/index.ts', client: false, total: 22_214 },
+  { name: 'view', source: 'src/view-static/index.ts', client: false, total: 23_100 },
   // The changes between two versions, drawn with the view's node tree: loaded alone, like the view.
-  { name: 'diff', source: 'src/diff/index.ts', client: false, total: 27_300 },
+  { name: 'diff', source: 'src/diff/index.ts', client: false, total: 27_900 },
   // Word documents written in a browser, a worker or Node, loaded alone like the view: most of it is the block reading.
-  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_200 },
+  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_400 },
   ...localeEntries,
   // PDF files written in a browser, a worker or Node, loaded alone like the Word export, which shares its block reading.
-  { name: 'pdf', source: 'src/pdf/index.ts', client: false, total: incrementalBudget(32_923) },
+  { name: 'pdf', source: 'src/pdf/index.ts', client: false, total: incrementalBudget(33_079) },
   // A document on paper for a browser to print, drawn by the view's renderer: loaded alone, like the view.
-  { name: 'print', source: 'src/print/index.ts', client: false, total: incrementalBudget(23_138) },
+  { name: 'print', source: 'src/print/index.ts', client: false, total: incrementalBudget(23_713) },
   // Measured as what it adds to the main entry, like a feature: the engine entry it loads is a part of the main entry.
   { name: 'yjs', source: 'src/yjs.ts', client: false, added: incrementalBudget(8_498) },
   // Collaborators drawn in the canvas: a client entry, apart from the adapter, which a worker or a server can load alone.
@@ -89,7 +90,7 @@ export const packageEntries = [
   // The pane reads the document through the markdown serialiser the main entry already holds.
   { name: 'source', source: 'src/source.ts', client: true, added: incrementalBudget(770) },
   // The canvas in pages changes the whole layout, so it stays out of the catalogue, which turns every feature on.
-  { name: 'page', source: 'src/page.ts', client: true, added: incrementalBudget(2_683) },
+  { name: 'page', source: 'src/page.ts', client: true, added: incrementalBudget(2_680) },
   ...featureEntries,
-  { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(32_322) },
+  { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(34_570) },
 ];

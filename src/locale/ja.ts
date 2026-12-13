@@ -1,4 +1,5 @@
 export { jaAiLabels } from './ja/ai';
+export { jaColumnsLabels } from './ja/columns';
 export { jaCommentsLabels } from './ja/comments';
 export { jaLabels } from './ja/core';
 export { jaDiagramLabels } from './ja/diagram';

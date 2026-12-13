@@ -5,6 +5,7 @@ import type { ViewController } from '../view';
 import { listen } from '../view/dom/listen';
 import { createAutoScroll } from '../view/selection/auto-scroll';
 import { measureDrag, rootOrigin, spanBetween, type DragLayout } from './drag-layout';
+import { laneAt, type DragLane } from './drag-lanes';
 import type { DragOverlayHandle } from './DragOverlay';
 import { computeDropTarget, type DropTarget } from './drop-target';
 
@@ -24,9 +25,7 @@ export type HandlePress = {
   onMoved(blockId: string): void;
 };
 
-type ActiveDrag = { ids: string[]; layout: DragLayout; target: DropTarget | null };
-
-const sameTarget = (a: DropTarget | null, b: DropTarget) => a?.index === b.index && a.indent === b.indent;
+type ActiveDrag = { ids: string[]; layout: DragLayout; lane: DragLane; target: DropTarget | null };
 
 function draggedBlocks(controller: ViewController, blockId: string): string[] {
   const { state } = controller.editor;
@@ -47,7 +46,7 @@ function followPress(press: HandlePress, root: HTMLElement, view: Window): () =>
     const ids = draggedBlocks(controller, press.blockId);
     const layout = ids.length > 0 ? measureDrag(controller, root, ids) : null;
     if (layout === null) return finish();
-    active = { ids, layout, target: null };
+    active = { ids, layout, lane: layout.lanes[0], target: null };
     handle.setPointerCapture(pointerId);
     overlay.show(layout.ghostShells, layout.ghost);
     unsubscribe = controller.editor.subscribe((state) => {
@@ -61,15 +60,18 @@ function followPress(press: HandlePress, root: HTMLElement, view: Window): () =>
     if (active === null) return;
     const { layout, ids } = active;
     const dx = pointer.x - press.x;
-    const pointerY = pointer.y - rootOrigin(root).y;
-    const { indentStep, blocks, direction } = layout;
-    const target = computeDropTarget({ pointerX: layout.draggedStart + dx, pointerY, blocks, indentStep, direction });
+    const origin = rootOrigin(root);
+    const pointerY = pointer.y - origin.y;
+    const lane = laneAt(layout.lanes, pointer.x - origin.x, pointerY);
+    const { indentStep, direction } = layout;
+    const { blocks } = lane;
+    const pointerX = layout.draggedStart + dx;
+    const target = computeDropTarget({ pointerX, pointerY, blocks, indentStep, direction, origin: lane.origin });
     overlay.follow(dx, pointer.y - press.y);
     if (target === null) return;
-    overlay.mark({ top: target.lineTop, ...spanBetween(target.lineStart, layout.end) });
-    if (!sameTarget(active.target, target)) {
-      store.set({ drag: { blockIds: ids, targetIndent: target.indent } });
-    }
+    overlay.mark({ top: target.lineTop, ...spanBetween(target.lineStart, lane.end) });
+    if (active.target?.indent !== target.indent) store.set({ drag: { blockIds: ids, targetIndent: target.indent } });
+    active.lane = lane;
     active.target = target;
   }
 
@@ -93,8 +95,8 @@ function followPress(press: HandlePress, root: HTMLElement, view: Window): () =>
     const dropped = active;
     finish();
     if (dropped === null || dropped.target === null || controller.readOnly) return;
-    const { ids, layout, target } = dropped;
-    if (!controller.run(moveBlocksTo(ids, layout.toIndex(target.index), target.indent))) return;
+    const { ids, lane, target } = dropped;
+    if (!controller.run(moveBlocksTo(ids, lane.toIndex(target.index), target.indent))) return;
     controller.focus();
     press.onMoved(ids[0]);
   }

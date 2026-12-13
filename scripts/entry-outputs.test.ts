@@ -70,14 +70,14 @@ describe('the package entry list', () => {
       .filter((entry) => entry.total !== undefined && !localeEntries.includes(entry))
       .map(({ name, total }) => [name, total]);
     expect(totals).toEqual([
-      ['index', 166_300],
-      ['headless', 77_300],
-      ['engine', 55_600],
-      ['view', 22_214],
-      ['diff', 27_300],
-      ['docx', 26_200],
-      ['pdf', incrementalBudget(32_923)],
-      ['print', incrementalBudget(23_138)],
+      ['index', 168_100],
+      ['headless', 78_300],
+      ['engine', 56_400],
+      ['view', 23_100],
+      ['diff', 27_900],
+      ['docx', 26_400],
+      ['pdf', incrementalBudget(33_079)],
+      ['print', incrementalBudget(23_713)],
     ]);
     expect(packageEntries[3]).toMatchObject({ source: 'src/view-static/index.ts', client: false });
     expect(packageEntries[4]).toMatchObject({ source: 'src/diff/index.ts', client: false });

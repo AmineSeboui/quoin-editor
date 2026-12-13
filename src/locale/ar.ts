@@ -1,4 +1,5 @@
 export { arAiLabels } from './ar/ai';
+export { arColumnsLabels } from './ar/columns';
 export { arCommentsLabels } from './ar/comments';
 export { arLabels } from './ar/core';
 export { arDiagramLabels } from './ar/diagram';

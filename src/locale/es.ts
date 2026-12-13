@@ -1,4 +1,5 @@
 export { esAiLabels } from './es/ai';
+export { esColumnsLabels } from './es/columns';
 export { esCommentsLabels } from './es/comments';
 export { esLabels } from './es/core';
 export { esDiagramLabels } from './es/diagram';

@@ -72,4 +72,19 @@ describe('computeDropTarget', () => {
     expect(target(START + 2 * STEP, 52, closed)).toMatchObject({ index: 2, indent: 1, lineStart: START + STEP });
     expect(rightToLeft(START - 2 * STEP, 52, closed)).toMatchObject({ index: 2, indent: 1, lineStart: START - STEP });
   });
+
+  it('drops at the origin of a lane where no block stays, at the indent its blocks start at', () => {
+    const origin = { top: 200, start: 300, indent: 1 };
+    const input = { pointerX: 0, pointerY: 0, indentStep: STEP, direction: 'ltr' as const, origin };
+    expect(computeDropTarget({ ...input, blocks: [] })).toEqual({ index: 0, indent: 1, lineTop: 200, lineStart: 300 });
+    expect(computeDropTarget({ ...input, blocks: [block('a', 0, 1, true)] })).toEqual({ index: 0, indent: 1, lineTop: 200, lineStart: 300 });
+  });
+
+  it('never takes a drop out of a lane to an indent below the one its blocks start at', () => {
+    const lane = [block('a', 0, 1), block('b', 30, 1)];
+    const origin = { top: 0, start: START, indent: 1 };
+    expect(computeDropTarget({ pointerX: 0, pointerY: 2, blocks: lane, indentStep: STEP, direction: 'ltr', origin })).toMatchObject({ index: 0, indent: 1 });
+    expect(computeDropTarget({ pointerX: 0, pointerY: 400, blocks: lane, indentStep: STEP, direction: 'ltr', origin })).toMatchObject({ index: 2, indent: 1 });
+  });
 });
+

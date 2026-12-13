@@ -1,4 +1,5 @@
 export { deAiLabels } from './de/ai';
+export { deColumnsLabels } from './de/columns';
 export { deCommentsLabels } from './de/comments';
 export { deLabels } from './de/core';
 export { deDiagramLabels } from './de/diagram';

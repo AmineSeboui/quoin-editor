@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createDoc } from '../../engine/model/doc';
 import type { EngineBlock, EngineDoc } from '../../engine';
 import { buildState } from '../../engine/test-support/build-state';
-import { hidingToggleAt, visibleBlockIndexes } from './visible-blocks';
+import { drawnBlockCount, hidingToggleAt, isHiddenAt, visibleBlockIndexes } from './visible-blocks';
 
 type Shape = { toggle: boolean; open: boolean; indent: number };
 
@@ -55,6 +55,22 @@ describe('visibleBlockIndexes', () => {
       }),
       { numRuns: 2000 },
     );
+  });
+});
+
+describe('column markers', () => {
+  it('are never drawn, so no move or count lands on one', () => {
+    const { doc } = buildState([
+      'before',
+      { id: 's', type: 'COLUMNS', data: {} },
+      'left',
+      { id: 'b', type: 'COLUMN_BREAK', data: {} },
+      'right',
+      { id: 'e', type: 'COLUMNS_END', data: {} },
+    ]);
+    expect(visibleBlockIndexes(doc)).toEqual([0, 2, 4]);
+    expect(drawnBlockCount(doc)).toBe(3);
+    expect([0, 1, 2, 3, 4, 5].map((at) => isHiddenAt(doc, at, new Map()))).toEqual([false, true, false, true, false, true]);
   });
 });
 

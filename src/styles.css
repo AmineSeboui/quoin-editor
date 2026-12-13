@@ -26,6 +26,7 @@
 @import "./extensions/math/math-block.css" layer(quoin.components);
 @import "./extensions/diagram/diagram.css" layer(quoin.components);
 @import "./extensions/toc/toc-block.css" layer(quoin.components);
+@import "./extensions/columns/columns.css" layer(quoin.components);
 @import "./extensions/mention/mention.css" layer(quoin.components);
 @import "./extensions/find/find.css" layer(quoin.components);
 @import "./extensions/stats/stats.css" layer(quoin.components);

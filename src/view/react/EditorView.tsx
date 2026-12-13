@@ -3,6 +3,7 @@ import type { ViewController } from '../controller/view-controller';
 import type { BlockLabel } from '../selection/selection-sink';
 import { BLOCK_ERROR, BlockErrorContext } from './block-error-context';
 import { BlockDomIdScope } from './block-dom-id';
+import { columnLayout } from './column-layout';
 import { BlockPlaceholderContext, headingPlaceholderOf, type BlockPlaceholder } from './block-placeholder';
 import type { BlockRenderer } from './block-renderer-types';
 import { QuoinEditorContext } from './editor-context';
@@ -88,6 +89,7 @@ export function EditorView({
   const labels = useMemo(() => rendererLabelsWith(rendererLabels), [rendererLabels]);
   const headingPlaceholder = useMemo(() => headingPlaceholderOf(labels.heading), [labels.heading]);
   const shells = useBlockElements(blocks, renderers);
+  const drawn = columnLayout(blocks, shells);
 
   useIsomorphicLayoutEffect(() => (root.current ? controller.attach(root.current) : undefined), [controller]);
 
@@ -113,7 +115,7 @@ export function EditorView({
                   {blocks.length === 0 ? (
                     <EmptyDocumentHost placeholder={placeholder} label={paragraphLabel ?? labels.paragraph} />
                   ) : (
-                    shells
+                    drawn
                   )}
                 </RendererLabelsContext.Provider>
               </BlockPlaceholderContext.Provider>

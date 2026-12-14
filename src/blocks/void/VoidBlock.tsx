@@ -6,6 +6,7 @@ import { devWarn } from '../../dev-warn';
 import { blockTypeLabel } from '../../gutter/block-type-label';
 import { Pencil } from '../../icons';
 import { parsedData, type AnyBlockDefinition } from '../../registry';
+import type { EngineBlock } from '../../engine';
 import type { BlockEditorProps, BlockPreviewProps } from '../../types';
 import { IconButton } from '../../ui/icon-button';
 import type { BlockRenderProps, ViewController } from '../../view';
@@ -21,23 +22,36 @@ import { useBlockIndex } from './use-block-index';
 import { useEditingFocus } from './use-editing-focus';
 import { useVoidEditing } from './use-void-editing';
 import { useWhileMounted } from './use-while-mounted';
+import { useRegion } from '../regions/Region';
+import { entryKeys } from '../regions/region-caret';
+import { RegionList } from '../regions/RegionList';
+import type { DeclaredRegion } from '../regions/region-declarations';
+import { declaredOf } from '../regions/region-kinds';
 
 
-function useMissingPreviewWarning(readOnly: boolean, { type, preview }: AnyBlockDefinition): void {
+function useMissingPreviewWarning(readOnly: boolean, { type, preview }: AnyBlockDefinition, drawsRegions: boolean): void {
   useEffect(() => {
-    if (!readOnly || preview !== undefined) return;
+    if (!readOnly || preview !== undefined || drawsRegions) return;
     devWarn(
       `the block type "${type}" has no \`preview\`, so a read-only canvas can draw only its label. ` +
         'Give its definition a `preview` to render the block itself.',
     );
-  }, [readOnly, type, preview]);
+  }, [readOnly, type, preview, drawsRegions]);
 }
 
-type VoidPreviewProps = BlockPreviewProps & { definition: AnyBlockDefinition; name: string };
+type VoidPreviewProps = BlockPreviewProps & {
+  definition: AnyBlockDefinition;
+  name: string;
+  block: EngineBlock;
+  declared: readonly DeclaredRegion[] | undefined;
+};
 
-function VoidPreview({ definition: { preview: Preview }, name, ...props }: VoidPreviewProps) {
-  if (Preview === undefined) return <p className="py-1 text-sm text-muted-foreground">{name}</p>;
-  return <Preview {...props} />;
+function VoidPreview({ definition: { preview: Preview }, name, block, declared, ...props }: VoidPreviewProps) {
+  if (Preview !== undefined) return <Preview {...props} />;
+  if (declared && props.Region) {
+    return <RegionList declared={declared} entries={(region) => entryKeys(block, region).length} Region={props.Region} />;
+  }
+  return <p className="py-1 text-sm text-muted-foreground">{name}</p>;
 }
 
 type VoidEditorProps = Omit<BlockEditorProps, 'index' | 'onDone'> & {
@@ -58,14 +72,16 @@ export function VoidBlock({ block, controller, definition }: BlockRenderProps & 
   const { blockTypes, labels } = useQuoin();
   const { report } = useContext(BlockErrorContext);
   const readOnly = useReadOnly(controller);
-  const { editor: Editor, alwaysEditing = false } = definition;
+  const declared = declaredOf(definition);
+  const Region = useRegion(block, declared);
+  const { editor: Editor, alwaysEditing = declared !== undefined } = definition;
   const name = blockTypeLabel(labels, block, blockTypes);
   const blockId = block.id;
   const editable = Editor !== undefined && !readOnly;
   const { editing, start, stop } = useVoidEditing(controller, blockId, editable);
   const root = useRef<HTMLDivElement>(null);
   const focusHandlers = useEditingFocus(root, editing, stop);
-  useMissingPreviewWarning(readOnly, definition);
+  useMissingPreviewWarning(readOnly, definition, declared !== undefined);
 
   const select = useCallback(() => focusNode(controller, blockId), [controller, blockId]);
   const leave = useCallback(() => {
@@ -145,14 +161,18 @@ export function VoidBlock({ block, controller, definition }: BlockRenderProps & 
           onRemove={onRemove}
           onInsertBlock={onInsertBlock}
           onDone={leave}
+          {...(Region && { Region })}
         />
       ) : (
         <VoidPreview
           definition={definition}
           name={name}
+          block={block}
+          declared={declared}
           data={data}
           blockId={blockId}
           {...(readOnly ? {} : { onChange: onPreviewChange })}
+          {...(Region && { Region })}
         />
       )}
       {editable && !editorShown && (

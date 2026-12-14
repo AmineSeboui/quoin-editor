@@ -4,6 +4,7 @@ import type { CoreCommands } from '../../engine/extension/core-extensions';
 import { coreExtensions } from '../../engine/extension/core-extensions';
 import { createEditor, type Editor } from '../../engine/extension/editor';
 import type { QuoinBlock } from '../../engine/model/quoin-block';
+import type { Extension } from '../../engine/extension/types';
 import { yjsCollaboration, type YjsCollaborationOptions } from '../index';
 
 const SYNC = 'sync';
@@ -40,14 +41,14 @@ export type Peer = {
   clock: { now: number };
 };
 
-type PeerOptions = Partial<YjsCollaborationOptions> & { mount?: boolean };
+type PeerOptions = Partial<YjsCollaborationOptions> & { mount?: boolean; extensions?: readonly Extension[] };
 
 /** An editor on `doc`, mounted and so connected unless told not to, whose new block ids start with `name`. */
 export function peer(
   doc: Y.Doc,
   name: string,
   blocks: readonly QuoinBlock[] = [],
-  { mount = true, ...options }: PeerOptions = {},
+  { mount = true, extensions = [], ...options }: PeerOptions = {},
 ): Peer {
   let next = 0;
   const newId = () => `${name}${++next}`;
@@ -58,7 +59,7 @@ export function peer(
     newId,
     now: () => clock.now,
     isMac: true,
-    extensions: [...coreExtensions({ newId }), collaborationExtension(collaboration)],
+    extensions: [...coreExtensions({ newId }), ...extensions, collaborationExtension(collaboration)],
   });
   return { editor, collaboration, unmount: mount ? editor.mount() : () => undefined, clock };
 }

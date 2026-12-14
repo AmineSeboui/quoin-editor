@@ -3,6 +3,7 @@
 import { DirectionProvider } from '@radix-ui/react-direction';
 import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { coreBlocks } from '../blocks/core';
+import { regionBlocksExtension } from '../blocks/regions/region-extension';
 import { VoidEditingContext } from '../blocks/void/use-void-editing';
 import { createVoidEditing } from '../blocks/void/void-editing';
 import { QuoinProvider } from '../context';
@@ -70,6 +71,7 @@ export const BlockCanvas = forwardRef<QuoinEditorHandle, BlockCanvasProps>(funct
   const [uiStore] = useState(createCanvasUiStore);
   const [allExtensions] = useState(() => [
     ...coreExtensions(),
+    regionBlocksExtension(blockTypes),
     voidEditing.extension,
     blockMenuKeymap(uiStore),
     slashExtension(),

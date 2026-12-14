@@ -1,5 +1,5 @@
 name: Playwright browsers
-description: Restores the browser binaries from the cache, downloading them only when it misses. Run it after npm ci.
+description: Restores the browser binaries and the apt packages they link against from the cache, downloading them only when it misses. Run it after npm ci.
 
 inputs:
   browsers:
@@ -20,6 +20,7 @@ runs:
       run: |
         echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
         echo "slug=${BROWSERS// /-}" >> "$GITHUB_OUTPUT"
+        echo "image=${ImageOS:-unknown}-${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
 
     # The binaries a version downloads are its own, and a job that wants three of them must not be served a cache
     # holding one, so both go in the key.
@@ -34,12 +35,53 @@ runs:
       working-directory: ${{ inputs.working-directory }}
       env:
         BROWSERS: ${{ inputs.browsers }}
-      run: npx playwright install --with-deps $BROWSERS
+      run: npx playwright install $BROWSERS
 
-    # The browsers come back from the cache but the apt packages they link against do not, and those live outside it.
-    - if: steps.cache.outputs.cache-hit == 'true'
+    # The packages are kept with the apt lists they were resolved against, so a runner on the same image installs
+    # them without apt-get update and never waits on a mirror. A new image starts a new entry.
+    - id: apt
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/playwright-apt
+        key: playwright-apt-${{ runner.os }}-${{ steps.plan.outputs.image }}-${{ steps.plan.outputs.version }}-${{ steps.plan.outputs.slug }}
+
+    - if: steps.apt.outputs.cache-hit == 'true'
       shell: bash
       working-directory: ${{ inputs.working-directory }}
       env:
         BROWSERS: ${{ inputs.browsers }}
-      run: npx playwright install-deps $BROWSERS
+      run: |
+        cache="$HOME/.cache/playwright-apt"
+        packages=()
+        for deb in "$cache"/archives/*.deb; do
+          name="${deb##*/}"
+          packages+=("${name%%_*}")
+        done
+        sudo cp "$cache"/archives/*.deb /var/cache/apt/archives/
+        sudo apt-get -o Dir::State::Lists="$cache/lists" install -y --no-download --no-install-recommends "${packages[@]}" || {
+          echo "::warning::The cached apt packages did not install offline, so they come from the mirror."
+          npx playwright install-deps $BROWSERS
+        }
+
+    - id: fetch
+      if: steps.apt.outputs.cache-hit != 'true'
+      shell: bash
+      working-directory: ${{ inputs.working-directory }}
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        sudo apt-get clean
+        npx playwright install-deps $BROWSERS
+        if compgen -G "/var/cache/apt/archives/*.deb" > /dev/null; then
+          cache="$HOME/.cache/playwright-apt"
+          mkdir -p "$cache/archives" "$cache/lists"
+          cp /var/cache/apt/archives/*.deb "$cache/archives/"
+          cp /var/lib/apt/lists/*_* "$cache/lists/"
+          echo "kept=true" >> "$GITHUB_OUTPUT"
+        fi
+
+    - if: steps.fetch.outputs.kept == 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/playwright-apt
+        key: ${{ steps.apt.outputs.cache-primary-key }}

@@ -23,10 +23,27 @@ describe('fromHTML task boxes', () => {
     expect(markdownOf('<p>a ☐ b</p><h2>☐ c</h2><blockquote>☐ d</blockquote>')).toEqual(['a ☐ b', '## ☐ c', '> ☐ d']);
   });
 
-  it('reads the checklists of Google Docs', () => {
+  it.each(['checkbox', 'case à cocher'])('reads the checklists of Google Docs, whose box is a %s', (role) => {
     const item = (checked: boolean) =>
-      `<li role="checkbox" aria-checked="${checked}"><img src="data:image/png;base64,AA" aria-roledescription="checkbox"><p role="presentation">${checked}</p></li>`;
+      `<li role="checkbox" aria-checked="${checked}"><img src="data:image/png;base64,AA" aria-roledescription="${role}"><p role="presentation">${checked}</p></li>`;
     expect(markdownOf(`<ul>${item(false)}${item(true)}</ul>`)).toEqual(['- [ ] false', '- [x] true']);
+  });
+
+  it('reads an item that opens with the brackets of a markdown task as a task', () => {
+    expect(markdownOf('<ul><li>[ ]  a</li><li>[x]  <b>b</b></li><li>[X] c</li></ul><p>[ ] d</p>')).toEqual([
+      '- [ ] a',
+      '- [x] **b**',
+      '- [x] c',
+      '- [ ] d',
+    ]);
+  });
+
+  it('leaves brackets inside a line or around other words', () => {
+    expect(markdownOf('<ul><li>a [ ] b</li><li>[y] c</li><li>[] d</li></ul>')).toEqual([
+      '- a \\[ \\] b',
+      '- \\[y\\] c',
+      '- \\[\\] d',
+    ]);
   });
 });
 

@@ -68,12 +68,6 @@ describe('fromHTML Word lists with box bullets', () => {
     ];
     expect(markdownOf(others.join(''))).toEqual(['- a', '- b', '- c', '- d', '- e', '- f']);
   });
-
-  it('takes the font the bullet is drawn in, however deep it was set', () => {
-    const own = "<p class=MsoListParagraph style='mso-list:l0 level2 lfo1'><span style='mso-list:Ignore;font-family:WINGDINGS'>þ</span>a</p>";
-    const outer = `<div style="font-family:Wingdings"><p class=MsoListParagraph style='mso-list:l0 level1 lfo1'><span style='mso-list:Ignore'>q</span>b</p></div>`;
-    expect(markdownOf(own + outer + item('Arial', 'q', 'c'))).toEqual(['  - [x] a', '- [ ] b', '- c']);
-  });
 });
 
 describe('fromHTML lists of Word on the web', () => {

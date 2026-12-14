@@ -5,7 +5,7 @@ Every release of `quoin-editor` is listed here, newest first, in the spirit of [
 ## Unreleased
 
 ### Fixed
-- A list from Word whose bullets are boxes pastes as tasks. Word writes such a bullet as a letter of the Wingdings or Wingdings 2 symbol font, such as q for an empty box or þ for a ticked one, or as ☐, ☑ or ☒ in any font, and each item arrived as a plain bullet. An empty box now gives an open task and a ticked or crossed box a done one. Every other bullet of those fonts, such as a filled square or a tick mark, stays a bullet.
+- A list from Word whose bullets are boxes pastes as tasks. Word writes such a bullet as a letter of the Wingdings or Wingdings 2 symbol font, such as q for an empty box or þ for a ticked one, or as ☐, ☑ or ☒, and each item arrived as a plain bullet. An empty box now gives an open task and a ticked or crossed box a done one. Every other bullet of those fonts, such as a filled square or a tick mark, stays a bullet.
 
 ## 2.6.2 (2026-12-14)
 

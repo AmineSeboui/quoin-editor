@@ -1,17 +1,17 @@
 import { inlineLength, inlineText, sliceInline } from '../model/inline';
 import type { BlockAttrs, Inline } from '../model/types';
-import { parseStyle } from './html-styles';
 
 const BALLOT_BOX = /^([☐☑☒])\s*/;
 const UNCHECKED = '☐';
 const BOXABLE = new Set(['paragraph', 'bullet', 'ordered']);
 
-// A symbol font draws a picture in place of a plain letter: Wingdings draws an empty box for o, p, q, r and ¨, and a
-// ticked or crossed one for x, ý and þ.
-const SYMBOL_FONT_BOXES: ReadonlyMap<string, { empty: string; ticked: string }> = new Map([
-  ['wingdings', { empty: 'opqr\u00a8', ticked: 'x\u00fd\u00fe' }],
-  ['wingdings 2', { empty: '*\u00a3', ticked: 'QRST' }],
+// A symbol font draws a picture in place of a plain letter. Before the space are the letters each font draws as an
+// empty box, after it those it draws as a ticked or crossed one.
+const SYMBOL_FONT_BOXES = new Map([
+  ['Wingdings', 'opqr\u00a8 x\u00fd\u00fe'],
+  ['Wingdings 2', '*\u00a3 QRST'],
 ]);
+const FONT_FAMILY = /font-family:"?([^";]+)/;
 
 /** A line that opens with a ballot box, as a checkbox of Word, Pages or a typed list writes it, read as a task. */
 export function boxedTask(attrs: BlockAttrs, content: Inline): { attrs: BlockAttrs; content: Inline } {
@@ -23,20 +23,13 @@ export function boxedTask(attrs: BlockAttrs, content: Inline): { attrs: BlockAtt
   };
 }
 
-function fontFamily(element: Element): string {
-  for (let at: Element | null = element; at !== null; at = at.parentElement) {
-    const family = parseStyle(at.getAttribute('style')).get('font-family');
-    if (family !== undefined) return family.split(',')[0].trim().replace(/^["']|["']$/g, '');
-  }
-  return '';
-}
-
-/** Whether the marker Word drew for a list item is a ticked box, an empty one, or no box at all. */
-export function markerBox(marker: Element): boolean | null {
-  const glyph = (marker.textContent ?? '').replace(/\s+/g, '');
-  if (glyph.length !== 1) return null;
-  if (BALLOT_BOX.test(glyph)) return glyph !== UNCHECKED;
-  const boxes = SYMBOL_FONT_BOXES.get(fontFamily(marker));
-  if (boxes?.ticked.includes(glyph)) return true;
-  return boxes?.empty.includes(glyph) ? false : null;
+/**
+ * Whether a list marker of Word is a ticked box, an empty one, or neither: `glyph` drawn in the font of the span Word
+ * wraps `marker` in, or in any other font when it is a ballot box.
+ */
+export function markerBox(glyph: string, marker: Element): boolean | null {
+  const font = FONT_FAMILY.exec(marker.parentElement?.getAttribute('style') ?? '')?.[1] ?? '';
+  const glyphs = SYMBOL_FONT_BOXES.get(font) ?? '☐ ☑☒';
+  const at = glyph.length === 1 ? glyphs.indexOf(glyph) : -1;
+  return at < 0 ? null : at > glyphs.indexOf(' ');
 }

@@ -15,11 +15,12 @@ const entryText = ({ name, doc, deprecated, signature, file, line }) =>
 
 /**
  * A reference page: its frontmatter, the prose it opens with, then a part for each area with the exports that live
- * there. An export under no area, or an area with no export, fails the build rather than reaching the site unlisted.
- * @param {{ title: string, description: string, lead: string[], sections: import('./api-sections.mjs').Section[], exports: import('./api-surface.mjs').ApiExport[] }} page
+ * there, then the parts it closes with. An export under no area, or an area with no export, fails the build rather than
+ * reaching the site unlisted.
+ * @param {{ title: string, description: string, lead: string[], sections: import('./api-sections.mjs').Section[], exports: import('./api-surface.mjs').ApiExport[], closing?: string[] }} page
  * @returns {string}
  */
-export function referencePage({ title, description, lead, sections, exports }) {
+export function referencePage({ title, description, lead, sections, exports, closing = [] }) {
   const parts = [`---\ntitle: ${title}\ndescription: ${description}\n---`, `# ${title}`, ...lead];
   const listed = new Set();
   for (const section of sections) {
@@ -30,5 +31,5 @@ export function referencePage({ title, description, lead, sections, exports }) {
   }
   const missed = exports.filter(({ name }) => !listed.has(name)).map(({ name }) => name);
   if (missed.length > 0) throw new Error(`${title} has no part for ${missed.join(', ')}`);
-  return `${parts.join('\n\n')}\n`;
+  return `${[...parts, ...closing].join('\n\n')}\n`;
 }

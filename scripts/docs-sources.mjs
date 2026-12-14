@@ -22,7 +22,10 @@ export const codeSamples = (markdown) =>
 export const readText = (path) => readFileSync(path, 'utf8');
 
 /** The docs pages the API reference is generated into, whose code is declarations rather than code to run. */
-export const REFERENCE_SLUGS = ['engine-reference', 'headless-reference'];
+export const REFERENCE_SLUGS = ['engine-reference', 'headless-reference', 'dom-reference'];
+
+/** The custom element the DOM reference closes with, which the end to end suite mounts on a page with no React. */
+export const DOM_EXAMPLE = join(root, 'e2e', 'app', 'quoin-view.ts');
 
 /** The pages whose samples a consumer copies from here: the README and the migration guide. */
 export const samplePages = () => [

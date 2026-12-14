@@ -1,0 +1,12 @@
+export { ViewController, type ViewControllerOptions } from './controller/view-controller';
+export type { Announcer, Spoken } from './controller/announcer';
+export type { Engagement } from './controller/engagement';
+export type { FocusTarget } from './controller/focus-target';
+export { hostKey } from './controller/host-registry';
+export type { HostEntry, HostRegistry } from './controller/host-registry';
+export type { KeyInterceptor } from './input/keydown';
+export { caretFromPoint, type CaretPoint } from './navigation/caret-from-point';
+export type { BlockLabel } from './selection/selection-sink';
+export type { NodeReveal } from './selection/node-reveal';
+export { domMapOf, renderInline } from './dom/render-inline';
+export type { AtomRenderer, DomMap, DomPoint, RenderOptions, WidgetRenderer } from './dom/render-inline';

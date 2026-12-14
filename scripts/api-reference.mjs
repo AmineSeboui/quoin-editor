@@ -2,11 +2,11 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { referencePage } from './api-page.mjs';
-import { ENGINE_SECTIONS, VIEW_SECTIONS } from './api-sections.mjs';
+import { DOM_SECTIONS, ENGINE_SECTIONS, VIEW_SECTIONS } from './api-sections.mjs';
 import { readEntries } from './api-surface.mjs';
-import { docsDir, DOCS_URL, REFERENCE_SLUGS, root } from './docs-sources.mjs';
+import { docsDir, DOCS_URL, DOM_EXAMPLE, REFERENCE_SLUGS, root } from './docs-sources.mjs';
 
-const [ENGINE_SLUG, HEADLESS_SLUG] = REFERENCE_SLUGS;
+const [ENGINE_SLUG, HEADLESS_SLUG, DOM_SLUG] = REFERENCE_SLUGS;
 const ENGINE_LINK = `[Engine reference](${DOCS_URL}${ENGINE_SLUG})`;
 const HEADLESS_LINK = `[Headless reference](${DOCS_URL}${HEADLESS_SLUG})`;
 
@@ -36,18 +36,57 @@ const HEADLESS = {
   sections: VIEW_SECTIONS,
 };
 
-/** The two generated reference pages, by their slug, as the docs sources hold them. */
+const DOM = {
+  slug: DOM_SLUG,
+  title: 'DOM reference',
+  description:
+    'Every export quoin-editor/dom adds to the engine: the controller, the DOM map and the selection sink, with no React, and a custom element built on them.',
+  lead: [
+    `\`quoin-editor/dom\` is the editing engine and the controller that binds it to the page, with no React and none of the canvas UI, for a page that draws the blocks itself. It exports everything in the ${ENGINE_LINK} and the names here on top of it, which are those of the ${HEADLESS_LINK} without its hooks and components, and the two a binding focuses the selection sink with. Its stylesheet, \`quoin-editor/dom.css\`, holds the \`--quoin-\` tokens and the rules of the editable view, and nothing else.`,
+    `Each one carries the signature the published types carry, ${GENERATED}. The page closes with a custom element built on the entry, the one the package’s own end to end tests mount on a page with no React.`,
+  ],
+  sections: DOM_SECTIONS,
+};
+
+const USAGE = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quoin-editor/dist/dom.css" />
+<script type="importmap">
+  { "imports": { "quoin-editor/dom": "https://cdn.jsdelivr.net/npm/quoin-editor/dist/dom.js" } }
+</script>
+
+<quoin-view label="Notes"></quoin-view>
+
+<script type="module">
+  import { QuoinView } from './quoin-view.js';
+
+  customElements.define('quoin-view', QuoinView);
+  const view = document.querySelector('quoin-view');
+  view.blocks = await fetch('/notes/latest.json').then((response) => response.json());
+  view.addEventListener('quoin-change', (event) => save(event.detail));
+</script>`;
+
+const domExample = (source) => [
+  '## A custom element',
+  'The controller does the editing: it reads keys, input, compositions, the clipboard and the selection, and asks the page only for the elements to edit in. A binding draws a shell for each block and an editable host for its text, registers both with the controller, and draws again whenever the document changes, before the controller’s `flush` returns for an edit of its own.',
+  '`<quoin-view>` below does that for paragraphs, headings, lists and quotes, with no framework, and is tested typing, splitting and merging lines, undoing, selecting across blocks and taking a document from its host in Chromium, Firefox and WebKit. It takes the document as its `blocks` property and sends each change in a `quoin-change` event, the way `blocks` and `onChange` work on the canvas. It draws no menu, toolbar or drag handle, and any other block only as a placeholder: those are what the React canvas adds.',
+  'A page with no bundler loads the entry through an import map, and the element as JavaScript, here `quoin-view.js`:',
+  `\`\`\`html\n${USAGE}\n\`\`\``,
+  `\`\`\`ts\n${source.trim()}\n\`\`\``,
+];
+
+/** The generated reference pages, by their slug, as the docs sources hold them. */
 export function referenceMarkdown() {
   const entries = readEntries(root, [
     { name: 'engine', source: 'src/engine/index.ts' },
     { name: 'headless', source: 'src/headless.ts' },
+    { name: 'dom', source: 'src/dom/index.ts' },
   ]);
   const engine = entries.get('engine');
   const inEngine = new Set(engine.map(({ name }) => name));
-  const added = entries.get('headless').filter(({ name }) => !inEngine.has(name));
+  const added = (name) => entries.get(name).filter((entry) => !inEngine.has(entry.name));
   return new Map([
     [ENGINE.slug, referencePage({ ...ENGINE, exports: engine })],
-    [HEADLESS.slug, referencePage({ ...HEADLESS, exports: added })],
+    [HEADLESS.slug, referencePage({ ...HEADLESS, exports: added('headless') })],
+    [DOM.slug, referencePage({ ...DOM, exports: added('dom'), closing: domExample(readFileSync(DOM_EXAMPLE, 'utf8')) })],
   ]);
 }
 

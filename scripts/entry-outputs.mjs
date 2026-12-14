@@ -19,5 +19,6 @@ const conditions = ({ name }) => ({
 export const packageExports = (entries) => ({
   ...Object.fromEntries(entries.map((entry) => [subpath(entry), conditions(entry)])),
   './styles.css': './dist/styles.css',
+  './dom.css': './dist/dom.css',
   './package.json': './package.json',
 });

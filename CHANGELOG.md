@@ -4,8 +4,16 @@ Every release of `quoin-editor` is listed here, newest first, in the spirit of [
 
 ## Unreleased
 
+### Added
+- `quoin-editor/dom`: the editing engine and the controller that binds it to the page, with no React, for a page that draws the blocks itself, in a custom element or in any framework. It exports everything `quoin-editor/headless` does but the hooks and components, and imports no package, so a page with no React loads it whole, about 73 KB gzipped. Its stylesheet, `quoin-editor/dom.css`, holds the `--quoin-` tokens and the rules of the editable view, and none of the canvas.
+- `focusSink` and `heldBySink`, which only `quoin-editor/dom` exports: what a binding keeps a selection across blocks, or of whole blocks, in the controller's sink with, as the canvas does.
+- A DOM reference page lists the entry's exports and closes with `<quoin-view>`, a custom element built on it with no framework, which the end to end suite mounts on a page with no React and types into in Chromium, Firefox and WebKit. It takes the document as its `blocks` property and sends each change in a `quoin-change` event.
+
 ### Fixed
 - A list from Word whose bullets are boxes pastes as tasks. Word writes such a bullet as a letter of the Wingdings or Wingdings 2 symbol font, such as q for an empty box or þ for a ticked one, or as ☐, ☑ or ☒, and each item arrived as a plain bullet. An empty box now gives an open task and a ticked or crossed box a done one. Every other bullet of those fonts, such as a filled square or a tick mark, stays a bullet.
+
+### Known limits
+- `<quoin-view>` is a worked example in the docs, not an element the package ships. It draws paragraphs, headings, lists and quotes, and any other block as a placeholder, with no menu, toolbar or drag handle, and it keeps a selection of whole blocks without showing it.
 
 ## 2.6.2 (2026-12-14)
 

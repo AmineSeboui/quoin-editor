@@ -77,6 +77,8 @@ export const packageEntries = [
   { name: 'pdf', source: 'src/pdf/index.ts', client: false, total: incrementalBudget(33_385) },
   // A document on paper for a browser to print, drawn by the view's renderer: loaded alone, like the view.
   { name: 'print', source: 'src/print/index.ts', client: false, total: incrementalBudget(24_683) },
+  // The engine and the editable view with no React, for a page that draws the blocks itself.
+  { name: 'dom', source: 'src/dom/index.ts', client: false, total: incrementalBudget(73_108) },
   // Measured as what it adds to the main entry, like a feature: the engine entry it loads is a part of the main entry.
   { name: 'yjs', source: 'src/yjs.ts', client: false, added: incrementalBudget(8_498) },
   // Collaborators drawn in the canvas: a client entry, apart from the adapter, which a worker or a server can load alone.

@@ -75,6 +75,30 @@ const EVERY_BLOCK_IN_WORD = [
   'Line 19',
 ];
 
+// Lists whose bullets are box characters of Wingdings, Wingdings 2 and Segoe UI Symbol, then lists of other bullets
+// in the same fonts, then Word's own check box controls, copied whole in Word.
+const WORD_CHECKLIST = [
+  'Event checklist',
+  '- [ ] Book the room',
+  '  - [x] Pick a date',
+  '- [ ] Order lunch',
+  '- [x] Send the invite',
+  '- [x] Cancel the old booking',
+  '- [x] Print the agenda',
+  '- [ ] Bring a pen',
+  '- [ ] Charge the laptop',
+  '- [x] Test the projector',
+  '- [x] Cancel the cab',
+  '- [ ] Water the plants',
+  '- [x] Lock the door',
+  '- Square bullet',
+  '- Small square bullet',
+  '- Hollow bullet',
+  '- [ ] Call the caterer',
+  '- [x] Confirm the menu',
+  'Closing line',
+];
+
 /** Each source, the fixture its clipboard HTML is kept in, and the blocks a paste of it should give. */
 export const WORD_PROCESSOR_PASTES: [source: string, fixture: string, blocks: unknown[]][] = [
   [
@@ -125,6 +149,7 @@ export const WORD_PROCESSOR_PASTES: [source: string, fixture: string, blocks: un
     ['# Quarterly plan', OPENING, '# Goals', ...GOALS, '### Steps', ...STEPS, ...TASKS, MERGED, CLOSING],
   ],
   ['Microsoft Word for Mac', 'word-mac-real.html', EVERY_BLOCK_IN_WORD],
+  ['Microsoft Word for Mac, lists with box bullets', 'word-mac-checklist.html', WORD_CHECKLIST],
   [
     'Microsoft Word on the web',
     'word-online.html',

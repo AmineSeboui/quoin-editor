@@ -30,6 +30,52 @@ describe('fromHTML task boxes', () => {
   });
 });
 
+describe('fromHTML Word lists with box bullets', () => {
+  const item = (font: string, marker: string, text: string) =>
+    `<p class=MsoListParagraph style='mso-list:l0 level1 lfo1'><span style='font-family:${font}'>` +
+    `<span style='mso-list:Ignore'>${marker}<span style='font:7.0pt "Times New Roman"'>&nbsp; </span></span></span>${text}</p>`;
+
+  it.each([
+    ['Wingdings', 'o', false],
+    ['Wingdings', 'p', false],
+    ['Wingdings', 'q', false],
+    ['Wingdings', 'r', false],
+    ['Wingdings', '¨', false],
+    ['Wingdings', 'x', true],
+    ['Wingdings', 'ý', true],
+    ['Wingdings', 'þ', true],
+    ['"Wingdings 2"', '*', false],
+    ['"Wingdings 2"', '£', false],
+    ['"Wingdings 2"', 'Q', true],
+    ['"Wingdings 2"', 'R', true],
+    ['"Wingdings 2"', 'S', true],
+    ['"Wingdings 2"', 'T', true],
+    ['"Segoe UI Symbol",sans-serif', '☐', false],
+    ['"MS Gothic"', '☒', true],
+    ['Arial', '☑', true],
+  ])('reads a bullet of %s drawn as %s as a task', (font, marker, checked) => {
+    expect(markdownOf(item(font, marker, 'a'))).toEqual([checked ? '- [x] a' : '- [ ] a']);
+  });
+
+  it('keeps every other bullet of those fonts a bullet', () => {
+    const others = [
+      item('Wingdings', 'n', 'a'),
+      item('Wingdings', '§', 'b'),
+      item('Wingdings', 'ü', 'c'),
+      item('"Wingdings 2"', 'q', 'd'),
+      item('"Courier New"', 'o', 'e'),
+      item('Symbol', '·', 'f'),
+    ];
+    expect(markdownOf(others.join(''))).toEqual(['- a', '- b', '- c', '- d', '- e', '- f']);
+  });
+
+  it('takes the font the bullet is drawn in, however deep it was set', () => {
+    const own = "<p class=MsoListParagraph style='mso-list:l0 level2 lfo1'><span style='mso-list:Ignore;font-family:WINGDINGS'>þ</span>a</p>";
+    const outer = `<div style="font-family:Wingdings"><p class=MsoListParagraph style='mso-list:l0 level1 lfo1'><span style='mso-list:Ignore'>q</span>b</p></div>`;
+    expect(markdownOf(own + outer + item('Arial', 'q', 'c'))).toEqual(['  - [x] a', '- [ ] b', '- c']);
+  });
+});
+
 describe('fromHTML lists of Word on the web', () => {
   it('nests an item by its level', () => {
     const item = (level: string, text: string) => `<div><ul><li data-aria-level="${level}"><p>${text}</p></li></ul></div>`;

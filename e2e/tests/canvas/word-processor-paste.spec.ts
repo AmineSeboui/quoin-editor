@@ -48,6 +48,14 @@ for (const [source, name, expected] of WORD_PROCESSOR_PASTES) {
   });
 }
 
+test('a checklist pasted from Word shows each box ticked or empty, as Word drew it', async ({ page }) => {
+  await pasteFixture(page, 'word-mac-checklist.html');
+  await expect(page.getByRole('checkbox', { name: 'Pick a date' })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('checkbox', { name: 'Book the room' })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('checkbox', { checked: true })).toHaveCount(8);
+  await expect(page.getByRole('checkbox', { checked: false })).toHaveCount(6);
+});
+
 test('a picture in a paste from Google Docs is uploaded when the page can read it', async ({ page }) => {
   await page.route(GOOGLE_PICTURE, (route) =>
     route.fulfill({

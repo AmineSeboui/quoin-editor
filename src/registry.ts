@@ -67,10 +67,12 @@ export type BlockDefinition<D extends object = Record<string, unknown>> =
 
 type WithRegion = { Region: ComponentType<RegionProps> };
 
-// A definition that declares regions: its components place them with `Region`, and with neither the canvas draws them
-// one under the other. `regions` is optional here so that a definition without it that fails to type fails here as it
-// does on its own, and its error is reported where it lies.
-type RegionDefinition<D extends object> = BlockDefinitionCommon<D> & {
+// A definition that declares regions: its components, `print` included, place them with `Region`, and with neither the
+// canvas draws them one under the other. `regions` is optional here so that a definition without it that fails to type
+// fails here as it does on its own, and its error is reported where it lies.
+type RegionDefinition<D extends object> = Omit<BlockDefinitionCommon<D>, 'print'> & {
+  /** What `QuoinPrint` draws for the block on paper, in place of `preview`, placing the regions with `Region` too. */
+  print?: ComponentType<BlockPreviewProps<D> & WithRegion>;
   /**
    * The regions of text the block holds, by name, in reading order. Each is typed in place with the marks, math and
    * other inline content of a paragraph, and stored in `data` under its name as markdown, a repeated one as an array of

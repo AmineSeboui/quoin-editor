@@ -171,6 +171,17 @@ describe('a definition that declares regions', () => {
     defineBlock({ type: 'EMPTY', label: 'Empty', icon: FileText });
   });
 
+  it('gives its print component a Region as it gives its preview', () => {
+    const card = defineBlock({
+      type: 'CARD',
+      label: 'Card',
+      icon: FileText,
+      regions: { title: {} },
+      print: ({ Region }) => <Region name="title" className="printed" />,
+    });
+    expect(card.print).toBeDefined();
+  });
+
   it('gives a definition without regions no Region', () => {
     defineBlock({
       type: 'PLAIN',
@@ -178,6 +189,14 @@ describe('a definition that declares regions', () => {
       icon: FileText,
       // @ts-expect-error Region is passed only to the components of a definition that declares regions
       editor: ({ Region }) => <Region name="text" />,
+    });
+    defineBlock({
+      type: 'PRINTED',
+      label: 'Printed',
+      icon: FileText,
+      preview: () => null,
+      // @ts-expect-error nor to its print component
+      print: ({ Region }) => <Region name="text" />,
     });
   });
 });

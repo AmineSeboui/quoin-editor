@@ -1,7 +1,9 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { coreBlocks } from '../../blocks/core';
+import { quiz, quizBlock } from '../../blocks/test-support/quiz';
 import { mountCanvas, paragraph } from '../../blocks/test-support/test-canvas';
 import { fromMarkdown, toMarkdown, type QuoinBlock } from '../../engine';
+import { measuredBlocks } from './measured-blocks';
 import { pageExtension, type PageOptions } from './page-extension';
 import { pageStartsTransaction } from './page-plugin';
 
@@ -68,6 +70,19 @@ describe('the page feature', () => {
     expect(shell('b')).toHaveAttribute('data-quoin-page-start', '1');
     expect(shell('a')).not.toHaveAttribute('data-quoin-page-start');
     expect(editor.getBlocks()).toEqual([paragraph('a', 'One'), paragraph('b', 'Two')]);
+  });
+
+  it('lays out a block whose definition declares regions like any block, its regions still typed in', () => {
+    const blocks = [paragraph('a', 'One'), quizBlock('q', 'Which?', ['x', 'y']), paragraph('b', 'Two')];
+    const mounted = mountCanvas(blocks, { blockTypes: [...coreBlocks, quiz], extensions: [pageExtension()] });
+    const { editor } = mounted.handle();
+    act(() => editor.dispatch(pageStartsTransaction(editor.state, new Map([['q', 1]]))));
+    expect(mounted.shell('q')).toHaveAttribute('data-quoin-page-start', '1');
+    const root = mounted.container.querySelector<HTMLElement>('.quoin-editor')!;
+    expect(measuredBlocks(root, 0, []).map(({ id }) => id)).toEqual(['a', 'q', 'b']);
+    expect(measuredBlocks(root, 0, ['QUIZ'])[1]).toMatchObject({ id: 'q', splits: true });
+    expect(within(mounted.shell('q')).getAllByRole('textbox')).toHaveLength(3);
+    expect(editor.getBlocks()).toEqual(blocks);
   });
 
   it('draws what the host puts beside a block in the margin', () => {

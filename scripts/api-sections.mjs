@@ -109,3 +109,11 @@ export const VIEW_SECTIONS = [
  * @param {Section} section
  */
 export const inSection = (exports, section) => exports.filter(({ file }) => file.startsWith(`${section.dir}/`));
+
+const SINK_BLURB =
+  'What the view needs to tell a selection inside one block from one that crosses several, and the sink a binding keeps the second kind in.';
+
+/** The parts of the DOM reference: the view's, but for the React layer the dom entry leaves out. */
+export const DOM_SECTIONS = VIEW_SECTIONS.filter(({ dir }) => dir !== 'src/view/react').map((section) =>
+  section.dir === 'src/view/selection' ? { ...section, blurb: SINK_BLURB } : section,
+);

@@ -72,6 +72,7 @@ What `onChange` hands you, and what you store:
 | `quoin-editor/view`, `/diff`, `/docx`, `/pdf`, `/print` | Server rendering with no hooks, a diff of two versions, a Word export, a PDF export, and pages for the browser to print |
 | `quoin-editor/locale-ar`, `/locale-de`, `/locale-es`, `/locale-fr`, `/locale-ja`, `/locale-pt`, `/locale-zh` | Every string the editor shows, in that language |
 | `quoin-editor/headless`, `/engine` | The editor without the canvas UI, and the engine alone with no React |
+| `quoin-editor/dom` | The engine and its editable view with no React, for a page or a custom element that draws the blocks itself, styled by `quoin-editor/dom.css` |
 
 ## Why Quoin
 

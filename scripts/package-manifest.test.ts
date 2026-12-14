@@ -40,9 +40,9 @@ describe('the package manifest', () => {
     expect(manifest.peerDependenciesMeta).toEqual({ yjs: { optional: true } });
   });
 
-  it('exports every entry, the stylesheet and the manifest', () => {
+  it('exports every entry, the two stylesheets and the manifest', () => {
     expect(manifest.exports).toEqual(packageExports(packageEntries));
-    expect(Object.keys(manifest.exports)).toHaveLength(packageEntries.length + 2);
+    expect(Object.keys(manifest.exports)).toHaveLength(packageEntries.length + 3);
   });
 
   it('publishes the build and the documents a reader of the tarball needs', () => {

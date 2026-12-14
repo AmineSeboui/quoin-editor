@@ -1,0 +1,5 @@
+/* The editable view alone, for a host that draws the blocks itself with no React and none of the canvas. It keeps the
+   layers of the canvas stylesheet, so a page that later loads that one too finds the same order. */
+@layer quoin.base, quoin.components;
+@import "../ui/tokens.css" layer(quoin.base);
+@import "../view/view.css" layer(quoin.components);

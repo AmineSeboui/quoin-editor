@@ -27,7 +27,16 @@ describe('the outputs of an entry list', () => {
 
   it('export the main entry at the root and every other at its name, both as ES modules and CommonJS', () => {
     const exports: Record<string, unknown> = packageExports(entries);
-    expect(Object.keys(exports)).toEqual(['.', './engine', './table', './emoji', './styles.css', './package.json']);
+    expect(Object.keys(exports)).toEqual([
+      '.',
+      './engine',
+      './table',
+      './emoji',
+      './styles.css',
+      './dom.css',
+      './package.json',
+    ]);
+    expect(exports['./dom.css']).toBe('./dist/dom.css');
     expect(exports['./table']).toEqual({
       import: { types: './dist/table.d.ts', default: './dist/table.js' },
       require: { types: './dist/table.d.cts', default: './dist/table.cjs' },
@@ -65,7 +74,7 @@ describe('the package entry list', () => {
     expect(lazyChunks.every(({ total }) => Number.isInteger(total) && total > 0)).toBe(true);
   });
 
-  it('keeps the absolute budgets of the main, headless and engine entries, and of the view, diff, docx, pdf and print a server loads alone', () => {
+  it('keeps the absolute budgets of the main, headless, engine and dom entries, and of the view, diff, docx, pdf and print a server loads alone', () => {
     const totals = packageEntries
       .filter((entry) => entry.total !== undefined && !localeEntries.includes(entry))
       .map(({ name, total }) => [name, total]);
@@ -78,12 +87,14 @@ describe('the package entry list', () => {
       ['docx', 26_700],
       ['pdf', incrementalBudget(33_385)],
       ['print', incrementalBudget(24_683)],
+      ['dom', incrementalBudget(73_108)],
     ]);
     expect(packageEntries[3]).toMatchObject({ source: 'src/view-static/index.ts', client: false });
     expect(packageEntries[4]).toMatchObject({ source: 'src/diff/index.ts', client: false });
     expect(packageEntries[5]).toMatchObject({ source: 'src/docx/index.ts', client: false });
     expect(packageEntries[6 + localeEntries.length]).toMatchObject({ source: 'src/pdf/index.ts', client: false });
     expect(packageEntries[7 + localeEntries.length]).toMatchObject({ source: 'src/print/index.ts', client: false });
+    expect(packageEntries[8 + localeEntries.length]).toMatchObject({ source: 'src/dom/index.ts', client: false });
   });
 
   it('sets an incremental budget at the measure plus 4 percent, and never less than 256 B above it', () => {

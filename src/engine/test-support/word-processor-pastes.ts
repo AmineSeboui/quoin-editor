@@ -89,6 +89,28 @@ const IN_LIBREOFFICE = [
   'Closing words with <span data-color="red">red text</span> and highlighted text. See [the docs](https://quoin.dev/docs).',
 ];
 
+export const NOTION_PICTURE = 'https://raw.githubusercontent.com/AmineSeboui/quoin-editor/main/demo/public/og.png';
+
+// Notion copies the HTML of its own markdown: a to-do as the brackets of a markdown task, a toggle as a bullet, a
+// caption as a line after its picture, JavaScript as jsx, and no colour at all.
+const IN_NOTION = [
+  table(
+    [
+      ['Team', 'Owner'],
+      ['Editor', 'Amine'],
+      ['Docs', 'Sam'],
+    ],
+    true,
+  ),
+  '- Open questions',
+  '  Who reviews the docs?',
+  '> Ship small, ship often.',
+  { type: 'CODE', language: 'jsx', code: "const plan = 'quarterly';" },
+  { type: 'IMAGE', storageKey: '', alt: 'Roadmap', url: NOTION_PICTURE },
+  'Roadmap',
+  'Closing words with red text and highlighted text. See [the docs](https://quoin.dev/docs).',
+];
+
 // Lists whose bullets are box characters of Wingdings, Wingdings 2 and Segoe UI Symbol, then lists of other bullets
 // in the same fonts, then Word's own check box controls, copied whole in Word.
 const WORD_CHECKLIST = [
@@ -178,6 +200,8 @@ export const WORD_PROCESSOR_PASTES: [source: string, fixture: string, blocks: un
       CLOSING,
     ],
   ],
+  // Google Docs strikes a ticked item through, and carries a picture inline as its data, which a paste uploads and
+  // fromHTML leaves out.
   [
     'Google Docs',
     'google-docs-document.html',
@@ -191,12 +215,6 @@ export const WORD_PROCESSOR_PASTES: [source: string, fixture: string, blocks: un
       '- [ ] Book the room',
       '- [x] ~~Send the invite~~',
       MERGED,
-      {
-        type: 'IMAGE',
-        storageKey: '',
-        alt: '',
-        url: 'https://lh7-rt.googleusercontent.com/docsz/AD_4nXdQ0quoinFixture?key=q8mPk0Example',
-      },
       CLOSING,
     ],
   ],
@@ -208,33 +226,6 @@ export const WORD_PROCESSOR_PASTES: [source: string, fixture: string, blocks: un
   [
     'Notion',
     'notion-page.html',
-    [
-      '# Quarterly plan',
-      'An opening paragraph with **bold**, _italic_, ~~struck~~ and `code` words.',
-      '## Goals',
-      ...GOALS,
-      '### Steps',
-      ...STEPS,
-      ...TASKS,
-      table(
-        [
-          ['Team', 'Owner'],
-          ['Editor', 'Amine'],
-          ['Docs', 'Sam'],
-        ],
-        true,
-      ),
-      { type: 'TOGGLE', markdown: 'Open questions', open: false },
-      '  Who reviews the docs?',
-      '> Ship small, ship often.',
-      { type: 'CODE', language: 'javascript', code: "const plan = 'quarterly';" },
-      {
-        type: 'IMAGE',
-        storageKey: '',
-        alt: 'Roadmap',
-        url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/5a1f0c2e-quoin/fixture/roadmap.png',
-      },
-      'See [the docs](https://quoin.dev/docs).',
-    ],
+    ['# Quarterly plan', OPENING, '## Goals', ...GOALS, '### Steps', ...STEPS, ...TASKS, ...IN_NOTION],
   ],
 ];

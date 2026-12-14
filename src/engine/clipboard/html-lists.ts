@@ -15,7 +15,7 @@ function checkboxState(node: Node): boolean | null {
   }
   if (hasClass(node, 'checkbox-on')) return true;
   if (hasClass(node, 'checkbox-off')) return false;
-  const box = node.getAttribute('role') === 'checkbox' || node.getAttribute('aria-roledescription') === 'checkbox';
+  const box = node.getAttribute('role') === 'checkbox' || node.hasAttribute('aria-roledescription');
   return box ? node.getAttribute('aria-checked') === 'true' : null;
 }
 

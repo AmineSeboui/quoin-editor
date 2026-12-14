@@ -1,14 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
-import { pasteShape, WORD_PROCESSOR_PASTES } from '../../../src/engine/test-support/word-processor-pastes';
+import { NOTION_PICTURE, pasteShape, WORD_PROCESSOR_PASTES } from '../../../src/engine/test-support/word-processor-pastes';
 import { FIXTURE_PNG } from '../../app/fixture-png';
 import { onlyHost } from '../../support/block';
 import { blocks, caretSettled, openEditor } from '../../support/editor';
 import { pasteEvent } from '../../support/synthetic-events';
 
 const fixture = (name: string) => readFileSync(new URL(`../../../src/engine/clipboard/fixtures/${name}`, import.meta.url), 'utf8');
-
-const GOOGLE_PICTURE = 'https://lh7-rt.googleusercontent.com/docsz/AD_4nXdQ0quoinFixture?key=q8mPk0Example';
 
 // A word processor puts its own plain text beside the HTML, which the editor reads only when there is no HTML.
 async function pasteInto(page: Page, name: string) {
@@ -56,18 +54,27 @@ test('a checklist pasted from Word shows each box ticked or empty, as Word drew 
   await expect(page.getByRole('checkbox', { checked: false })).toHaveCount(6);
 });
 
-test('a picture in a paste from Google Docs is uploaded when the page can read it', async ({ page }) => {
-  await page.route(GOOGLE_PICTURE, (route) =>
+test('a picture in a paste from Notion is uploaded when the page can read it', async ({ page }) => {
+  await page.route(NOTION_PICTURE, (route) =>
     route.fulfill({
       contentType: 'image/png',
       headers: { 'access-control-allow-origin': '*' },
       body: Buffer.from(FIXTURE_PNG.base64, 'base64'),
     }),
   );
-  await pasteFixture(page, 'google-docs-document.html', 'upload=0');
+  await pasteFixture(page, 'notion-page.html', 'upload=0');
   await expect
     .poll(async () => (await blocks(page)).find((block) => block.type === 'IMAGE')?.data)
-    .toEqual({ storageKey: 'key-AD_4nXdQ0quoinFixture', alt: '', width: FIXTURE_PNG.width, height: FIXTURE_PNG.height });
+    .toEqual({ storageKey: 'key-og.png', alt: 'Roadmap', width: FIXTURE_PNG.width, height: FIXTURE_PNG.height });
+  await expect(page.locator('.quoin-image img')).toHaveAttribute('src', /^blob:/);
+});
+
+test('a picture Google Docs carries inline is uploaded and put in where it was', async ({ page }) => {
+  await pasteFixture(page, 'google-docs-document.html', 'upload=0');
+  const [, , pasted] = WORD_PROCESSOR_PASTES.find(([, name]) => name === 'google-docs-document.html')!;
+  const at = pasted.length - 1;
+  const picture = { type: 'IMAGE', storageKey: 'key-image.png', alt: '', width: FIXTURE_PNG.width, height: FIXTURE_PNG.height };
+  await expect.poll(() => shape(page)).toEqual([...pasted.slice(0, at), picture, ...pasted.slice(at)]);
   await expect(page.locator('.quoin-image img')).toHaveAttribute('src', /^blob:/);
 });
 

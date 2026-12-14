@@ -70,7 +70,10 @@ export function QuoinPrint({
         <tfoot aria-hidden="true">{spacer(geometry.margin.bottom)}</tfoot>
         <tbody>
           <tr>
-            <td style={{ paddingLeft: pt(geometry.margin.left), paddingRight: pt(geometry.margin.right) }}>
+            <td
+              // physical: a sheet of paper has a left and a right margin whichever way its lines run.
+              style={{ paddingLeft: pt(geometry.margin.left), paddingRight: pt(geometry.margin.right) }}
+            >
               {createElement('div', { className: 'quoin-view' }, ...reactNodes(nodes, slots))}
             </td>
           </tr>

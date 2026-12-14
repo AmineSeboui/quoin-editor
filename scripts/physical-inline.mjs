@@ -36,7 +36,7 @@ export function unexcused(lines, isPhysical) {
   lines.forEach((line, index) => {
     const own = REASON.test(line);
     const excused = own || REASON.test(lines[index - 1] ?? '');
-    if (isPhysical(line)) {
+    if (isPhysical(line, index)) {
       if (!excused) offenders.push(index);
     } else if (excused && !own) spent.push(index);
   });

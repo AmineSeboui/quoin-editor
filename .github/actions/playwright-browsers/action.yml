@@ -39,7 +39,8 @@ runs:
 
     # The packages are kept with the apt lists they were resolved against, so a runner on the same image installs
     # them without apt-get update. Runners of one image differ by a package or two, which apt then fetches alone.
-    # A new image starts a new entry.
+    # The lists go back into apt's own folder: the runner's sources use apt's mirror method, which keeps its mirror
+    # list there and fetches as a user that cannot write under the home folder. A new image starts a new entry.
     - id: apt
       uses: actions/cache/restore@v6
       with:
@@ -59,7 +60,8 @@ runs:
           packages+=("${name%%_*}")
         done
         sudo cp "$cache"/archives/*.deb /var/cache/apt/archives/
-        sudo apt-get -o Dir::State::Lists="$cache/lists" install -y --no-install-recommends "${packages[@]}" || {
+        sudo cp "$cache"/lists/*_* /var/lib/apt/lists/
+        sudo apt-get install -y --no-install-recommends "${packages[@]}" || {
           echo "::warning::The cached apt packages did not install, so they come from the mirror."
           npx playwright install-deps $BROWSERS
         }

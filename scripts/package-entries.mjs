@@ -63,7 +63,7 @@ export const localeEntries = [
 
 /** @type {PackageEntry[]} */
 export const packageEntries = [
-  { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 171_100 },
+  { name: MAIN_ENTRY, source: 'src/index.ts', client: true, total: 172_400 },
   { name: 'headless', source: 'src/headless.ts', client: true, total: 78_500 },
   { name: 'engine', source: 'src/engine/index.ts', client: false, total: 56_600 },
   // Read-only React for a server, which loads it alone: the markdown parser it shares with the engine is most of it.

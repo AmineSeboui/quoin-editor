@@ -2,7 +2,7 @@
 
 Every release of `quoin-editor` is listed here, newest first, in the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 1.0.0 the package follows [semantic versioning](https://semver.org/): a breaking change waits for the next major version. Until then, Quoin was 0.x and a minor version could contain breaking changes; those known at release were marked "Breaking". The 0.x sections are kept as they were released, "Docs" headings included. Moving from 0.4 to 1.0, and from 1.x to 2.0, is covered step by step in [MIGRATION.md](MIGRATION.md). Review finding ids such as F-17 are those of the 0.4.0 review in [#73](https://github.com/AmineSeboui/quoin-editor/issues/73).
 
-## Unreleased
+## 2.7.0 (2026-12-14)
 
 ### Added
 - `quoin-editor/dom`: the editing engine and the controller that binds it to the page, with no React, for a page that draws the blocks itself, in a custom element or in any framework. It exports everything `quoin-editor/headless` does but the hooks and components, and imports no package, so a page with no React loads it whole, about 73 KB gzipped. Its stylesheet, `quoin-editor/dom.css`, holds the `--quoin-` tokens and the rules of the editable view, and none of the canvas.

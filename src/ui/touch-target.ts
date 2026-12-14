@@ -11,6 +11,7 @@ export const SQUARE_TAP_TARGET_FLOOR = `${TAP_TARGET_FLOOR} pointer-coarse:min-w
  *  area reaches 44px while the icon keeps its own size and position. Requires the
  *  control to be positioned, which a pinned one already is. */
 export const ICON_TAP_TARGET_FLOOR = [
+  // physical: half the width from the left and back by half its own centres it on either kind of page.
   "pointer-coarse:before:absolute pointer-coarse:before:top-1/2 pointer-coarse:before:left-1/2",
   'pointer-coarse:before:size-11 pointer-coarse:before:-translate-x-1/2 pointer-coarse:before:-translate-y-1/2',
   "pointer-coarse:before:content-['']",

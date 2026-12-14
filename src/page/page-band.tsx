@@ -10,6 +10,7 @@ type PageBandProps = { kind: 'header' | 'footer'; slot: PageSlot | undefined; ge
 export function PageBand({ kind, slot, geometry: { height, margin } }: PageBandProps) {
   if (!slot) return null;
   const pages = slot.pages ?? 'every';
+  // physical: a sheet of paper has a left and a right margin whichever way its lines run.
   const style: CSSProperties = {
     height: pt(kind === 'header' ? margin.top : margin.bottom),
     paddingLeft: pt(margin.left),

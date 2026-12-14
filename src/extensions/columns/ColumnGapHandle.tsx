@@ -79,6 +79,7 @@ export function ColumnGapHandle({ controller, gap, label }: ColumnGapHandleProps
       tabIndex={0}
       className="quoin-column-gap"
       data-dragging={dragging ? '' : undefined}
+      // physical: the gap's x is measured from the left of the columns' box on either kind of page.
       style={{ top: gap.top, height: gap.height, left: gap.x }}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}

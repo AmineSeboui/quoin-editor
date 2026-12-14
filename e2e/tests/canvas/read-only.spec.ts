@@ -1,6 +1,6 @@
-import { host } from '../../support/block';
+import { host, shell } from '../../support/block';
 import { expect, test, type Page } from '@playwright/test';
-import { edgeX, fromLineStart } from '../../support/direction';
+import { edgeX, fromLineStart, rightToLeft } from '../../support/direction';
 import { blocks, openEditor } from '../../support/editor';
 import { phoneTest } from '../../support/phone';
 import { copyEvent } from '../../support/synthetic-events';
@@ -40,6 +40,18 @@ test('renders the formatted document with no editable host, gutter or block cont
   await expect(page.getByRole('button', { name: 'Add block below' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Edit Bookmark' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /^Callout tone/ })).toHaveCount(0);
+});
+
+test("a host's copy of the callout is drawn by Quoin's preview with its rule where its lines start", async ({ page }) => {
+  await openEditor(page, 'rich', 'readonly=1&callout=host');
+  await expect(shell(page, 'c').getByRole('group', { name: 'Callout' })).toBeVisible();
+  const rule = await shell(page, 'c')
+    .getByText('Read the guide first')
+    .evaluate((element) => {
+      const { borderLeftWidth, borderRightWidth } = getComputedStyle(element);
+      return { left: borderLeftWidth, right: borderRightWidth };
+    });
+  expect(rightToLeft() ? [rule.right, rule.left] : [rule.left, rule.right]).toEqual(['4px', '0px']);
 });
 
 test('a click on the task box leaves it as it is, and the box says it is read-only', async ({ page }) => {

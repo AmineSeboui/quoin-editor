@@ -75,6 +75,20 @@ const EVERY_BLOCK_IN_WORD = [
   'Line 19',
 ];
 
+// LibreOffice heads a table with a heading row, writes no highlight at all, and gives a picture as the address of a
+// temporary file of its own, which no page can read.
+const IN_LIBREOFFICE = [
+  table(
+    [
+      ['Team and owner', '', 'Due'],
+      ['Editor', 'Amine', 'May'],
+      ['', 'Sam', 'June'],
+    ],
+    true,
+  ),
+  'Closing words with <span data-color="red">red text</span> and highlighted text. See [the docs](https://quoin.dev/docs).',
+];
+
 // Lists whose bullets are box characters of Wingdings, Wingdings 2 and Segoe UI Symbol, then lists of other bullets
 // in the same fonts, then Word's own check box controls, copied whole in Word.
 const WORD_CHECKLIST = [
@@ -189,7 +203,7 @@ export const WORD_PROCESSOR_PASTES: [source: string, fixture: string, blocks: un
   [
     'LibreOffice Writer',
     'libreoffice-writer.html',
-    ['# Quarterly plan', OPENING, '## Goals', ...GOALS, '### Steps', ...STEPS, ...TASKS, MERGED, CLOSING],
+    ['# Quarterly plan', OPENING, '## Goals', ...GOALS, '### Steps', ...STEPS, ...TASKS, ...IN_LIBREOFFICE],
   ],
   [
     'Notion',

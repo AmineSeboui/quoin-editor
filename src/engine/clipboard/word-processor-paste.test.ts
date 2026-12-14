@@ -19,6 +19,11 @@ describe('paste from a word processor', () => {
     expect(shapeOf(fixture(name))).toEqual(expected);
   });
 
+  it('reads a paste from LibreOffice the same with the NUL its clipboard HTML ends in', () => {
+    const html = fixture('libreoffice-writer.html');
+    expect(shapeOf(`${html}\0`)).toEqual(shapeOf(html));
+  });
+
   it.each(WORD_PROCESSOR_PASTES)('leaves no markup of a paste from %s as text', (_source, name) => {
     const markdown = shapeOf(fixture(name)).filter((block) => typeof block === 'string');
     expect(markdown.filter((line) => LEFT_AS_HTML.test(line))).toEqual([]);

@@ -2,6 +2,7 @@ import type { BlockAttrs } from '../model/types';
 import { child, emitText, PARAGRAPH, type Context, type Sink } from './html-context';
 import { breaksRun, hasBlockDescendant, hasClass, isElement, MAX_DEPTH, tagName } from './html-dom';
 import { inlineFromNodes, isMsoIgnored } from './html-inline';
+import { markerBox } from './html-task-box';
 
 const LIST_TAGS = new Set(['ul', 'ol']);
 const MARKER_NUMBER = /^(\d+)[.)]$/;
@@ -76,6 +77,8 @@ export function list(element: Element, ctx: Context, sink: Sink): void {
 function wordMarker(paragraph: Element): BlockAttrs {
   const ignored = Array.from(paragraph.querySelectorAll('[style]')).find(isMsoIgnored);
   const marker = (ignored?.textContent ?? '').replace(/\s+/g, '');
+  const checked = ignored === undefined ? null : markerBox(marker, ignored);
+  if (checked !== null) return { kind: 'task', checked };
   const number = MARKER_NUMBER.exec(marker);
   if (number) return { kind: 'ordered', start: Number(number[1]) };
   return MARKER_LETTERS.test(marker) ? { kind: 'ordered', start: 1 } : { kind: 'bullet' };

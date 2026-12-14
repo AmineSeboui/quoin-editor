@@ -9,6 +9,9 @@ Every release of `quoin-editor` is listed here, newest first, in the spirit of [
 - `focusSink` and `heldBySink`, which only `quoin-editor/dom` exports: what a binding keeps a selection across blocks, or of whole blocks, in the controller's sink with, as the canvas does.
 - A DOM reference page lists the entry's exports and closes with `<quoin-view>`, a custom element built on it with no framework, which the end to end suite mounts on a page with no React and types into in Chromium, Firefox and WebKit. It takes the document as its `blocks` property and sends each change in a `quoin-change` event.
 
+### Fixed
+- A list from Word whose bullets are boxes pastes as tasks. Word writes such a bullet as a letter of the Wingdings or Wingdings 2 symbol font, such as q for an empty box or þ for a ticked one, or as ☐, ☑ or ☒, and each item arrived as a plain bullet. An empty box now gives an open task and a ticked or crossed box a done one. Every other bullet of those fonts, such as a filled square or a tick mark, stays a bullet.
+
 ### Known limits
 - `<quoin-view>` is a worked example in the docs, not an element the package ships. It draws paragraphs, headings, lists and quotes, and any other block as a placeholder, with no menu, toolbar or drag handle, and it keeps a selection of whole blocks without showing it.
 

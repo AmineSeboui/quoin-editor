@@ -9,6 +9,7 @@ export { esEmojiLabels } from './es/emoji';
 export { esFindLabels } from './es/find';
 export { esMathLabels } from './es/math';
 export { esMentionLabels } from './es/mention';
+export { esPageLabels } from './es/page';
 export { esPresenceLabels } from './es/presence';
 export { esSourceLabels } from './es/source';
 export { esStatsLabels } from './es/stats';

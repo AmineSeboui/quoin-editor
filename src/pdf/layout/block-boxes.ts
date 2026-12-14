@@ -35,6 +35,8 @@ export function blockBoxes(block: EngineBlock, ctx: LayoutContext, frames: reado
       return mathBoxes(block, ctx, frames);
     case 'TOC':
       return tocBoxes(block, ctx, frames);
+    case 'PAGE_BREAK':
+      return [{ height: 0, pageBreak: true }];
     default:
       return unknownBoxes(block, ctx, frames);
   }

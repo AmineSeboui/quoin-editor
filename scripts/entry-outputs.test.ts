@@ -65,7 +65,7 @@ describe('the package entry list', () => {
     expect(lazyChunks.every(({ total }) => Number.isInteger(total) && total > 0)).toBe(true);
   });
 
-  it('keeps the absolute budgets of the main, headless and engine entries, and of the view, diff, docx and pdf a server loads alone', () => {
+  it('keeps the absolute budgets of the main, headless and engine entries, and of the view, diff, docx, pdf and print a server loads alone', () => {
     const totals = packageEntries
       .filter((entry) => entry.total !== undefined && !localeEntries.includes(entry))
       .map(({ name, total }) => [name, total]);
@@ -76,12 +76,14 @@ describe('the package entry list', () => {
       ['view', 23_100],
       ['diff', 27_900],
       ['docx', 26_400],
-      ['pdf', incrementalBudget(32_870)],
+      ['pdf', incrementalBudget(33_079)],
+      ['print', incrementalBudget(23_769)],
     ]);
     expect(packageEntries[3]).toMatchObject({ source: 'src/view-static/index.ts', client: false });
     expect(packageEntries[4]).toMatchObject({ source: 'src/diff/index.ts', client: false });
     expect(packageEntries[5]).toMatchObject({ source: 'src/docx/index.ts', client: false });
     expect(packageEntries[6 + localeEntries.length]).toMatchObject({ source: 'src/pdf/index.ts', client: false });
+    expect(packageEntries[7 + localeEntries.length]).toMatchObject({ source: 'src/print/index.ts', client: false });
   });
 
   it('sets an incremental budget at the measure plus 4 percent, and never less than 256 B above it', () => {
@@ -106,7 +108,7 @@ describe('the package entry list', () => {
     expect(packageEntries.slice(6, 6 + localeEntries.length)).toEqual(localeEntries);
   });
 
-  it('publishes the Yjs adapter, presence, comments, AI, highlighting, the source pane, every feature, then the catalogue, held to what they add', () => {
+  it('publishes the Yjs adapter, presence, comments, AI, highlighting, the source pane, pages, every feature, then the catalogue, held to what they add', () => {
     const optIn = packageEntries.filter((entry) => entry.added !== undefined);
     expect(optIn.map(({ name }) => name)).toEqual([
       'yjs',
@@ -115,6 +117,7 @@ describe('the package entry list', () => {
       'ai',
       'highlight',
       'source',
+      'page',
       ...featureEntries.map(({ name }) => name),
       'catalogue',
     ]);
@@ -140,6 +143,7 @@ describe('the sources of the opt-in entries', () => {
       { name: 'presence', source: 'src/presence.ts' },
       { name: 'comments', source: 'src/comments.ts' },
       { name: 'ai', source: 'src/ai.ts' },
+      { name: 'page', source: 'src/page.ts' },
     ].map(({ name, source }) => [name, source]),
   )('%s starts with the client directive, then imports the whole main entry', (_, source) => {
     const code = sourceOf(source);

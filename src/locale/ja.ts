@@ -9,6 +9,7 @@ export { jaEmojiLabels } from './ja/emoji';
 export { jaFindLabels } from './ja/find';
 export { jaMathLabels } from './ja/math';
 export { jaMentionLabels } from './ja/mention';
+export { jaPageLabels } from './ja/page';
 export { jaPresenceLabels } from './ja/presence';
 export { jaSourceLabels } from './ja/source';
 export { jaStatsLabels } from './ja/stats';

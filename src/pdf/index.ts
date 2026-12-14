@@ -17,13 +17,13 @@ import { hostFaces, type PdfFonts } from './font/host-faces';
 import { loadPictures } from './image/load-pictures';
 import { groupsBoxes } from './layout/document-boxes';
 import type { LayoutContext } from './layout/layout-context';
-import { pageGeometry, type PdfMargin, type PdfPageSize } from './layout/page-geometry';
+import { pageGeometry, type PageMargin as PdfMargin, type PageSize as PdfPageSize } from '../page/page-geometry';
 import { paginate } from './layout/paginate';
 import type { PdfProblem } from './pdf-problem';
 
 export type { FetchAsset } from '../export/fetch-asset';
 export type { PdfFontData, PdfFonts } from './font/host-faces';
-export type { PdfMargin, PdfPageSize } from './layout/page-geometry';
+export type { PageMargin as PdfMargin, PageSize as PdfPageSize } from '../page/page-geometry';
 export type { PdfFontRole, PdfProblem } from './pdf-problem';
 
 export type PdfOptions = {
@@ -59,7 +59,13 @@ export type PdfOptions = {
 const IMAGE_TIMEOUT = 10_000;
 const IMAGE_CONCURRENCY = 4;
 
-/** The blocks as a PDF. It runs in a browser, a worker or Node 18 and later, with no DOM and no dependency. */
+/**
+ * The blocks as a PDF. It runs in a browser, a worker or Node 18 and later, with no DOM and no dependency, so it lays
+ * text out itself: it sets every line left to right without shaping, so Arabic and Hebrew come out unjoined and in
+ * the wrong order, writes math as its LaTeX source, and writes a block type of the host's as its type in brackets and
+ * its text. `QuoinPrint`, from `quoin-editor/print`, lays the document out for the browser to print instead, which
+ * shapes and orders text, draws math and draws the host's own blocks.
+ */
 export async function toPdf(blocks: readonly QuoinBlock[], options: PdfOptions = {}): Promise<Blob> {
   const schema = options.schema ?? createSchema();
   const resolveAssetUrl = options.resolveAssetUrl ?? sanitizeHref;

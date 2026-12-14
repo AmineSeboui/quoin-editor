@@ -213,6 +213,16 @@
         "default": "./dist/print.cjs"
       }
     },
+    "./dom": {
+      "import": {
+        "types": "./dist/dom.d.ts",
+        "default": "./dist/dom.js"
+      },
+      "require": {
+        "types": "./dist/dom.d.cts",
+        "default": "./dist/dom.cjs"
+      }
+    },
     "./yjs": {
       "import": {
         "types": "./dist/yjs.d.ts",
@@ -394,14 +404,15 @@
       }
     },
     "./styles.css": "./dist/styles.css",
+    "./dom.css": "./dist/dom.css",
     "./package.json": "./package.json"
   },
   "scripts": {
     "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsup && npm run build:css && node scripts/drop-cjs-maps.mjs",
-    "build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify",
+    "build:css": "tailwindcss -i ./src/styles.css -o ./dist/styles.css --minify && tailwindcss -i ./src/dom/dom.css -o ./dist/dom.css --minify",
     "build:emoji": "node scripts/build-emoji-data.mjs",
-    "check:css": "node scripts/check-css-scope.mjs dist/styles.css && node scripts/check-css-logical.mjs",
+    "check:css": "node scripts/check-css-scope.mjs dist/styles.css && node scripts/check-css-scope.mjs dist/dom.css && node scripts/check-css-logical.mjs",
     "check:size": "node scripts/check-size.mjs",
     "check:directives": "node scripts/check-directives.mjs",
     "check:consumer": "node scripts/check-consumer.mjs",

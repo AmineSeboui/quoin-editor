@@ -15,6 +15,8 @@ declare global {
       sharedText?: (index: number) => string;
       opened?: unknown[];
     };
+    /** Every document the custom element on the page with no React has emitted, oldest first. */
+    __quoinDom?: { changes: QuoinBlock[][] };
     /** Tells the other pages this one has gone, as a provider does when it disconnects. */
     __quoinLeave?: () => void;
     /** Exports the every-block document to Word in the page and reads the file back. */

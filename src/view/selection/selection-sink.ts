@@ -11,8 +11,10 @@ import { isCrossSelection } from './selection-decorations';
 export const wholeBlocks = (selection: Selection | null): boolean =>
   selection?.kind === 'blocks' || selection?.kind === 'node';
 
-// Firefox and Safari fire copy and cut only for a selection they can see, so a selection no host holds, across hosts or
-// of whole blocks, is held by the sink as text that is selected natively.
+/**
+ * Whether the selection is one the sink holds: across blocks or of whole blocks, which no single host can hold. Firefox
+ * and Safari fire copy and cut only for a selection they can see, so the sink holds it as text selected natively.
+ */
 export function heldBySink(selection: Selection | null): boolean {
   return wholeBlocks(selection) || isCrossSelection(selection);
 }
@@ -49,8 +51,11 @@ function placeSink(controller: ViewController, sink: HTMLElement): void {
   if (offset !== 0) sink.style.top = `${(parseFloat(sink.style.top) || 0) + offset}px`;
 }
 
-// The sink's own text stays selected, so a composition replaces it and leaves only what was composed, and a screen
-// reader reads it as the selection.
+/**
+ * Focuses the controller's sink and selects in it the text of the selection, as a binding does when the sink takes focus
+ * while `heldBySink` is true. The text stays selected, so a composition replaces it and leaves only what was composed,
+ * and a screen reader reads it as the selection.
+ */
 export function focusSink(controller: ViewController): void {
   const { sink } = controller;
   if (sink === null) return;

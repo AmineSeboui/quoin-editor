@@ -13,6 +13,7 @@ const smoke = [
   'canvas/image-block.spec.ts',
   'canvas/platform-together.spec.ts',
   'canvas/emoji.spec.ts',
+  'dom/quoin-view.spec.ts',
 ];
 
 /** The harness over the built package: `smoke` runs a few specs of each kind, `chromium` the whole suite. */

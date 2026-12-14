@@ -69,7 +69,7 @@ export function CalloutPreview({ data }: BlockPreviewProps) {
   if (body.trim() === '') return <p className={HINT}>{labels.emptyCallout}</p>;
   const tone = calloutTone(data.tone);
   return (
-    <div data-tone={tone} className={`rounded-md border-l-4 ${TONE[tone]} p-3 text-sm`}>
+    <div data-tone={tone} className={`rounded-md border-s-4 ${TONE[tone]} p-3 text-sm`}>
       {body}
     </div>
   );

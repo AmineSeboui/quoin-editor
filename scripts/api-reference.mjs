@@ -56,8 +56,9 @@ const USAGE = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quoin-e
 <quoin-view label="Notes"></quoin-view>
 
 <script type="module">
-  import './quoin-view.js';
+  import { QuoinView } from './quoin-view.js';
 
+  customElements.define('quoin-view', QuoinView);
   const view = document.querySelector('quoin-view');
   view.blocks = await fetch('/notes/latest.json').then((response) => response.json());
   view.addEventListener('quoin-change', (event) => save(event.detail));

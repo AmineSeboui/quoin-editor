@@ -324,8 +324,9 @@ A page with no bundler loads the entry through an import map, and the element as
 <quoin-view label="Notes"></quoin-view>
 
 <script type="module">
-  import './quoin-view.js';
+  import { QuoinView } from './quoin-view.js';
 
+  customElements.define('quoin-view', QuoinView);
   const view = document.querySelector('quoin-view');
   view.blocks = await fetch('/notes/latest.json').then((response) => response.json());
   view.addEventListener('quoin-change', (event) => save(event.detail));
@@ -438,7 +439,8 @@ function numbersOf(blocks: readonly EngineBlock[]): number[] {
 /**
  * `<quoin-view>`: the editable view of `quoin-editor/dom` drawn by a custom element, with no framework. The document
  * goes in through the `blocks` property and comes out in a `quoin-change` event, as `blocks` and `onChange` do on the
- * React canvas, and the engine's own rules keep a late echo of an older document from undoing an edit.
+ * React canvas, and the engine's own rules keep a late echo of an older document from undoing an edit. The page defines
+ * it, as `customElements.define('quoin-view', QuoinView)`, rather than this module on import, which a bundler may drop.
  */
 export class QuoinView extends HTMLElement {
   #blocks: QuoinBlock[] = [];
@@ -585,6 +587,4 @@ declare global {
     'quoin-view': QuoinView;
   }
 }
-
-if (customElements.get('quoin-view') === undefined) customElements.define('quoin-view', QuoinView);
 ```

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { axeViolations } from '../../support/axe';
 import { shell } from '../../support/block';
+import { inlineX } from '../../support/direction';
 import { blocks, openEditor } from '../../support/editor';
 
 const urlField = (page: Page) => page.getByRole('textbox', { name: 'Bookmark URL' });
@@ -50,6 +51,16 @@ test('a click on the preview node-selects the block, and its Edit button opens t
   await paragraphs(page).nth(1).click();
   await expect(urlField(page)).toHaveCount(0);
   await expect(paragraphs(page).nth(1)).toBeFocused();
+});
+
+test('the Edit button sits at the end of the block, where its lines end', async ({ page }) => {
+  await openEditor(page, 'custom');
+  const block = shell(page, 'bm').getByRole('group', { name: 'Bookmark' });
+  await block.hover();
+  const button = (await page.getByRole('button', { name: 'Edit Bookmark' }).boundingBox())!;
+  const box = (await block.boundingBox())!;
+  const width = page.viewportSize()!.width;
+  expect(inlineX(button, width) + button.width).toBeCloseTo(inlineX(box, width) + box.width, 0);
 });
 
 test('a drag across text inside an open editor leaves the editor open', async ({ page }) => {

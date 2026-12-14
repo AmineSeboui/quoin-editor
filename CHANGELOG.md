@@ -17,6 +17,7 @@ Every release of `quoin-editor` is listed here, newest first, in the spirit of [
 
 ### Fixed
 - A formula reads left to right on a right to left page. Inline math and `MATH` blocks took the direction of the page, so on an Arabic or Hebrew page, or among Arabic or Hebrew words on any page, the HTML `renderMath` returned was laid out backwards: `f(x)=2x-1` read `1 − 2x = f(x)` and a limit showed its fraction before `lim`. Every formula, and the LaTeX shown when there is no renderer, now carries `dir="ltr"`, which also sets it apart from the words around it, on the canvas, in `QuoinView` and in what `toHTML` writes. The words around a formula keep the direction of the page.
+- A custom block's Edit button sits at the end of the block on a right to left page. It stayed on the right whatever the direction, so on an Arabic or Hebrew page it covered the start of the block, such as a question's number, on hover, while the block was selected, and always on a touch screen. It now takes the side where the block's lines end, like the rest of the canvas.
 
 ### Known limits
 - A group of columns cannot go inside another, and the slash commands are not offered inside a column.

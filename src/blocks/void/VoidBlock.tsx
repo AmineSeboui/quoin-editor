@@ -163,7 +163,7 @@ export function VoidBlock({ block, controller, definition }: BlockRenderProps & 
           tabIndex={-1}
           label={labels.editBlock(name)}
           onClick={() => start()}
-          className="absolute right-0 top-0 bg-background/90 opacity-0 group-hover/void:opacity-100 in-data-[selected=true]:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100"
+          className="absolute end-0 top-0 bg-background/90 opacity-0 group-hover/void:opacity-100 in-data-[selected=true]:opacity-100 pointer-coarse:opacity-100 focus-visible:opacity-100"
         >
           <Pencil aria-hidden="true" />
         </IconButton>

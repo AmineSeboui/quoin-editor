@@ -3,11 +3,12 @@ import { BASELINE_MS, calibrationMs } from '../../support/calibration';
 import { caretAt, openHeadless } from '../../support/headless';
 
 // A shared runner is several times slower than the development machine, so there the 1,000 block document is judged
-// against the same typing in a 40 block one from the same run. Twenty five times the blocks costs about 3.5 times the
-// time, and a single round lands between 3 and 4.8, so a round that is over the limit is measured again: noise only
-// adds time, and a cost that grows with the document is over the limit in every round. The 16 ms budget is also scaled
-// by how much slower the runner is than the development machine at a fixed DOM workload, never below 1.
-const SLOWDOWN_LIMIT = 4;
+// against the same typing in a 40 block one from the same run, and the 16 ms budget is scaled by how much slower the
+// runner is at a fixed DOM workload, never below 1. Noise only adds time, in either document, so one round's ratio
+// swings from 2 to 13 on a runner: each document and the calibration are taken at their best of six rounds. Part of
+// a keystroke's cost is the same whatever the document, so the ratio climbs towards 25 as that part gets cheaper. At
+// their best a runner reads 3 to 7, and a cost that brings the development machine to 80% of a frame reads 11 or more.
+const SLOWDOWN_LIMIT = 10;
 const ROUNDS = 6;
 const CAP_MS = 80;
 const FRAME_MS = 16;
@@ -33,19 +34,16 @@ const note = (type: string, description: string) => test.info().annotations.push
 type Round = {
   readonly small: number;
   readonly large: number;
-  readonly ratio: number;
-  readonly scale: number;
-  readonly budget: number;
+  readonly calibration: number;
 };
-
-const passes = ({ ratio, large, budget }: Round) => ratio < SLOWDOWN_LIMIT && large < budget;
 
 async function measureRound(page: Page, extra: string): Promise<Round> {
   const small = await typingP95(page, 'forty', 20, extra);
   const large = await typingP95(page, 'large', 500, extra);
-  const scale = Math.max(1, (await calibrationMs(page)) / BASELINE_MS);
-  return { small, large, ratio: large / small, scale, budget: FRAME_MS * scale };
+  return { small, large, calibration: await calibrationMs(page) };
 }
+
+const best = (rounds: readonly Round[], measure: keyof Round) => Math.min(...rounds.map((round) => round[measure]));
 
 async function expectShared(page: Page, extra: string) {
   if (extra !== '') expect(await page.evaluate(() => window.__quoin.sharedText?.(500))).toContain(SENTENCE);
@@ -74,25 +72,27 @@ for (const [setting, extra] of SETTINGS) {
     test.setTimeout(120_000);
     await typingP95(page, 'forty', 20, extra);
     const rounds: Round[] = [];
-    while (rounds.length < ROUNDS && !rounds.some(passes)) {
-      rounds.push(await measureRound(page, extra));
-    }
-    rounds.forEach(({ small, large, ratio, scale, budget }, index) =>
+    for (let round = 0; round < ROUNDS; round++) rounds.push(await measureRound(page, extra));
+    rounds.forEach(({ small, large, calibration }, index) =>
       note(
         `round ${index + 1}`,
-        `40 blocks ${small.toFixed(1)} ms, 1,000 blocks ${large.toFixed(1)} ms, ratio ${ratio.toFixed(2)}, ` +
-          `scale ${scale.toFixed(2)}, budget ${budget.toFixed(1)} ms`,
+        `40 blocks ${small.toFixed(1)} ms, 1,000 blocks ${large.toFixed(1)} ms, ` +
+          `scale ${(calibration / BASELINE_MS).toFixed(2)}`,
       ),
     );
-    const best = rounds.find(passes) ?? rounds.reduce((lowest, round) => (round.ratio < lowest.ratio ? round : lowest));
-    note('p95 of 40 blocks', `${best.small.toFixed(1)} ms`);
-    note('p95 of 1,000 blocks', `${best.large.toFixed(1)} ms`);
-    note('ratio', best.ratio.toFixed(2));
-    note('calibration scale', best.scale.toFixed(2));
-    note('calibrated budget', `${best.budget.toFixed(1)} ms`);
-    expect(best.ratio).toBeLessThan(SLOWDOWN_LIMIT);
-    expect(best.large).toBeLessThan(CAP_MS);
-    expect(best.large).toBeLessThan(best.budget);
+    const small = best(rounds, 'small');
+    const large = best(rounds, 'large');
+    const ratio = large / small;
+    const scale = Math.max(1, best(rounds, 'calibration') / BASELINE_MS);
+    const budget = FRAME_MS * scale;
+    note('p95 of 40 blocks', `${small.toFixed(1)} ms`);
+    note('p95 of 1,000 blocks', `${large.toFixed(1)} ms`);
+    note('ratio', ratio.toFixed(2));
+    note('calibration scale', scale.toFixed(2));
+    note('calibrated budget', `${budget.toFixed(1)} ms`);
+    expect(ratio).toBeLessThan(SLOWDOWN_LIMIT);
+    expect(large).toBeLessThan(CAP_MS);
+    expect(large).toBeLessThan(budget);
     await expectShared(page, extra);
   });
 }

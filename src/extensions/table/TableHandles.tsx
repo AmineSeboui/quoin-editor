@@ -88,6 +88,7 @@ export function TableHandles(props: TableHandlesProps) {
     else return;
     event.preventDefault();
   };
+  // physical: the table's geometry is measured from the left of its box on either kind of page.
   const place = (left: number, top: number): CSSProperties => ({ left, top });
   const opener = (kind: 'row' | 'column') => (open: boolean) => onMenu(open ? kind : null);
 
@@ -102,6 +103,7 @@ export function TableHandles(props: TableHandlesProps) {
           col={index}
           drawn={drawn}
           direction={direction}
+          // physical: trailingEdge turns the column's end into an offset from the table's left edge.
           style={{ left: trailingEdge(span, direction), top: geometry.top, height: geometry.height }}
           resizerRef={index === col ? resizer : undefined}
           onHold={onHold}

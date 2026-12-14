@@ -1,4 +1,5 @@
 export { jaAiLabels } from './ja/ai';
+export { jaColumnsLabels } from './ja/columns';
 export { jaCommentsLabels } from './ja/comments';
 export { jaLabels } from './ja/core';
 export { jaDiagramLabels } from './ja/diagram';
@@ -8,6 +9,7 @@ export { jaEmojiLabels } from './ja/emoji';
 export { jaFindLabels } from './ja/find';
 export { jaMathLabels } from './ja/math';
 export { jaMentionLabels } from './ja/mention';
+export { jaPageLabels } from './ja/page';
 export { jaPresenceLabels } from './ja/presence';
 export { jaSourceLabels } from './ja/source';
 export { jaStatsLabels } from './ja/stats';

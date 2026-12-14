@@ -23,6 +23,7 @@ import { useGutterTarget } from './use-gutter-target';
 
 // A touch screen shows the gutter only beside the block being edited, or the block whose menu is open, and only its
 // handle, since the mobile toolbar adds blocks there.
+// physical: the gutter is moved by a translate measured from the canvas's left edge, which turns round on its own.
 const GUTTER = 'absolute top-0 left-0 z-10 flex items-center gap-0.5 pointer-coarse:not-data-current:hidden';
 const ADD_BELOW = 'text-muted-foreground pointer-coarse:hidden';
 

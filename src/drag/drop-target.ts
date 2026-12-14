@@ -22,6 +22,8 @@ export type DropTargetInput = {
   blocks: readonly DropCandidate[];
   indentStep: number;
   direction: InlineDirection;
+  /** Where a drop lands in a lane, such as a column, when none of its blocks stays, and the indent its blocks start at. */
+  origin?: { top: number; start: number; indent: number };
 };
 
 function gapY(blocks: readonly DropCandidate[], gap: number): number {
@@ -43,16 +45,21 @@ function nearestGap(blocks: readonly DropCandidate[], pointerY: number): number 
  * level for every step the pointer is past the start of the block above, rightwards or, on right-to-left lines, leftwards.
  * A drop never nests where it would not be drawn. Null when no block is drawn.
  */
-export function computeDropTarget({ pointerX, pointerY, blocks, indentStep, direction }: DropTargetInput): DropTarget | null {
-  if (blocks.length === 0) return null;
+export function computeDropTarget(input: DropTargetInput): DropTarget | null {
+  const { pointerX, pointerY, blocks, indentStep, direction, origin } = input;
+  const shallowest = origin?.indent ?? 0;
   const staying = blocks.filter((block) => !block.dragged);
+  if (staying.length === 0 && origin !== undefined) {
+    return { index: 0, indent: shallowest, lineTop: origin.top, lineStart: origin.start };
+  }
+  if (blocks.length === 0) return null;
   if (staying.length === 0) return { index: 0, indent: 0, lineTop: blocks[0].top, lineStart: blocks[0].start };
   const index = nearestGap(staying, pointerY);
   const lineTop = gapY(staying, index);
-  if (index === 0) return { index, indent: 0, lineTop, lineStart: staying[0].start };
+  if (index === 0) return { index, indent: shallowest, lineTop, lineStart: staying[0].start };
   const above = staying[index - 1];
   const step = direction === 'rtl' ? -indentStep : indentStep;
   const deepest = above.hidesNested ? above.indent : above.indent + 1;
-  const indent = Math.min(Math.max(Math.round((pointerX - above.start) / step), 0), deepest);
-  return { index, indent, lineTop, lineStart: above.start + indent * step };
+  const indent = Math.min(Math.max(Math.round((pointerX - above.start) / step), shallowest), deepest);
+  return { index, indent, lineTop, lineStart: above.start + (indent - shallowest) * step };
 }

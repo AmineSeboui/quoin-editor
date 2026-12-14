@@ -1,4 +1,5 @@
 export { zhAiLabels } from './zh/ai';
+export { zhColumnsLabels } from './zh/columns';
 export { zhCommentsLabels } from './zh/comments';
 export { zhLabels } from './zh/core';
 export { zhDiagramLabels } from './zh/diagram';
@@ -8,6 +9,7 @@ export { zhEmojiLabels } from './zh/emoji';
 export { zhFindLabels } from './zh/find';
 export { zhMathLabels } from './zh/math';
 export { zhMentionLabels } from './zh/mention';
+export { zhPageLabels } from './zh/page';
 export { zhPresenceLabels } from './zh/presence';
 export { zhSourceLabels } from './zh/source';
 export { zhStatsLabels } from './zh/stats';

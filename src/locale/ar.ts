@@ -1,4 +1,5 @@
 export { arAiLabels } from './ar/ai';
+export { arColumnsLabels } from './ar/columns';
 export { arCommentsLabels } from './ar/comments';
 export { arLabels } from './ar/core';
 export { arDiagramLabels } from './ar/diagram';
@@ -8,6 +9,7 @@ export { arEmojiLabels } from './ar/emoji';
 export { arFindLabels } from './ar/find';
 export { arMathLabels } from './ar/math';
 export { arMentionLabels } from './ar/mention';
+export { arPageLabels } from './ar/page';
 export { arPresenceLabels } from './ar/presence';
 export { arSourceLabels } from './ar/source';
 export { arStatsLabels } from './ar/stats';

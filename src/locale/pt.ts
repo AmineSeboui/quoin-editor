@@ -1,4 +1,5 @@
 export { ptAiLabels } from './pt/ai';
+export { ptColumnsLabels } from './pt/columns';
 export { ptCommentsLabels } from './pt/comments';
 export { ptLabels } from './pt/core';
 export { ptDiagramLabels } from './pt/diagram';
@@ -8,6 +9,7 @@ export { ptEmojiLabels } from './pt/emoji';
 export { ptFindLabels } from './pt/find';
 export { ptMathLabels } from './pt/math';
 export { ptMentionLabels } from './pt/mention';
+export { ptPageLabels } from './pt/page';
 export { ptPresenceLabels } from './pt/presence';
 export { ptSourceLabels } from './pt/source';
 export { ptStatsLabels } from './pt/stats';

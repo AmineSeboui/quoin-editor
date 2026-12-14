@@ -34,6 +34,7 @@ export function revealCaret(area: HTMLTextAreaElement, drawn: HTMLElement, mark:
   const atLineStart = caret === 0 || value[caret - 1] === '\n';
   const left = atLineStart ? null : caretLeft(drawn, caret);
   mark.style.top = `${(parseFloat(style.paddingTop) || 0) + line * (parseFloat(style.lineHeight) || 0)}px`;
+  // physical: code runs left to right on every page, and the caret's offset is measured from the left of its line.
   mark.style.left = `${left ?? 0}px`;
   mark.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
 }

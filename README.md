@@ -32,7 +32,7 @@ Quoin is a rich markdown editor and block editor for React. Every text block sta
 npm install quoin-editor
 ```
 
-React 18.2 or 19, TypeScript 5.4 or later. Tailwind is optional, v3 and v4 both work. The npm tarball is about 1 MB packed, about 5 MB unpacked: ESM and CommonJS builds, and sourcemaps for the ESM one that leave out the source text. A page loads only the entries it imports.
+React 18.2 or 19, TypeScript 5.4 or later. Tailwind is optional, v3 and v4 both work. The npm tarball is about 1.3 MB packed, about 5 MB unpacked: ESM and CommonJS builds, and sourcemaps for the ESM one that leave out the source text. A page loads only the entries it imports.
 
 ## Quickstart
 
@@ -62,13 +62,14 @@ What `onChange` hands you, and what you store:
 | Entry | What it adds |
 | --- | --- |
 | `quoin-editor` | The canvas: text, lists, tasks, quotes, callouts, toggles, dividers, code, images and files, with every menu and toolbar |
-| `quoin-editor/table`, `/embed`, `/math`, `/diagram`, `/toc`, `/mention`, `/emoji`, `/find`, `/stats` | Opt-in features, each its own entry; `quoin-editor/catalogue` adds them all |
+| `quoin-editor/table`, `/embed`, `/math`, `/diagram`, `/toc`, `/mention`, `/emoji`, `/find`, `/stats`, `/columns` | Opt-in features, each its own entry; `quoin-editor/catalogue` adds them all |
 | `quoin-editor/highlight` | Syntax colouring for code blocks, in every language the picker offers, fetched on demand |
 | `quoin-editor/source` | The document as the markdown it is stored as, read only, beside or below the canvas |
+| `quoin-editor/page` | The canvas on sheets of A4 or Letter, with page breaks, a header and a footer, printed as it shows |
 | `quoin-editor/yjs`, `/presence` | Real-time co-editing through your own Yjs provider, and collaborators' carets |
 | `quoin-editor/comments` | Comment threads anchored to text, kept in your store |
 | `quoin-editor/ai` | Your model's answers streamed into the document; Quoin never calls a model |
-| `quoin-editor/view`, `/diff`, `/docx`, `/pdf` | Server rendering with no hooks, a diff of two versions, a Word export and a PDF export |
+| `quoin-editor/view`, `/diff`, `/docx`, `/pdf`, `/print` | Server rendering with no hooks, a diff of two versions, a Word export, a PDF export, and pages for the browser to print |
 | `quoin-editor/locale-ar`, `/locale-de`, `/locale-es`, `/locale-fr`, `/locale-ja`, `/locale-pt`, `/locale-zh` | Every string the editor shows, in that language |
 | `quoin-editor/headless`, `/engine` | The editor without the canvas UI, and the engine alone with no React |
 
@@ -76,7 +77,7 @@ What `onChange` hands you, and what you store:
 
 Each competitor cell links to the page that shows it; the Tiptap UI cell also draws on the review in [#73](https://github.com/AmineSeboui/quoin-editor/issues/73) (2026-10-12).
 
-| Feature | Quoin 2.5 | Tiptap 3 | BlockNote | Editor.js | Lexical | Plate |
+| Feature | Quoin 2.6 | Tiptap 3 | BlockNote | Editor.js | Lexical | Plate |
 | --- | --- | --- | --- | --- | --- | --- |
 | Stored document | Block array, markdown per text block | [JSON, or HTML][tt-store] | [Block JSON][bn-formats] | [JSON][ej-repo] | [Editor state, as JSON][lx-intro] | [Slate JSON][pl-docs] |
 | Markdown | The storage format | [`@tiptap/markdown`, an early release][tt-md] | [Export and import, documented as lossy][bn-formats] | [Community plugin][ej-awesome] | [`@lexical/markdown`, in and out][lx-md] | [`@platejs/markdown`, in and out][pl-md] |
@@ -130,7 +131,7 @@ Sources, checked on 2026-11-05: Tiptap [persistence][tt-store], [markdown][tt-md
 - [Custom blocks](https://quoincloud.com/docs/editor/custom-blocks) and [uploads](https://quoincloud.com/docs/editor/uploads)
 - [Extensions](https://quoincloud.com/docs/editor/extensions): every opt-in feature, and writing your own
 - [Collaboration](https://quoincloud.com/docs/editor/collaboration), [comments](https://quoincloud.com/docs/editor/comments) and [AI](https://quoincloud.com/docs/editor/ai)
-- [Server rendering](https://quoincloud.com/docs/editor/server-rendering): read-only, `QuoinView`, `QuoinDiff`, `toDocx`, `toPdf`
+- [Server rendering](https://quoincloud.com/docs/editor/server-rendering): read-only, `QuoinView`, `QuoinDiff`, `toDocx`, `toPdf`, `QuoinPrint`
 - [Accessibility](https://quoincloud.com/docs/editor/accessibility): what each test suite checks, and what it does not yet
 - [FAQ](https://quoincloud.com/docs/editor/faq): the package name, stability, React versions, and [upgrading to 2.0](MIGRATION.md#migrating-from-1x-to-20)
 

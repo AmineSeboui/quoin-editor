@@ -13,6 +13,7 @@ const PINNED: Readonly<Record<string, { load: () => Promise<object>; exports: re
     load: () => import('./source'),
     exports: ['QuoinSource', 'useEditorSource', 'blockLines', 'englishSourceLabels'],
   },
+  page: { load: () => import('./page'), exports: ['pageExtension', 'englishPageLabels'] },
   table: {
     load: () => import('./table'),
     exports: [
@@ -48,6 +49,7 @@ const PINNED: Readonly<Record<string, { load: () => Promise<object>; exports: re
   emoji: { load: () => import('./emoji'), exports: ['emojiExtension', 'englishEmojiLabels', 'loadEmojiData'] },
   find: { load: () => import('./find'), exports: ['findExtension', 'englishFindLabels', 'findMatches', 'replaceMatches'] },
   stats: { load: () => import('./stats'), exports: ['statsExtension', 'englishStatsLabels', 'useEditorStats'] },
+  columns: { load: () => import('./columns'), exports: ['columnsExtension', 'englishColumnsLabels'] },
   catalogue: { load: () => import('./catalogue'), exports: ['catalogue'] },
 };
 

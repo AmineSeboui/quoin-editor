@@ -32,6 +32,11 @@ describe('paginate', () => {
     expect(placed(pages)).toEqual([[[1, 50]], [[2, 50], [3, 75]]]);
   });
 
+  it('starts a new page after a page break, though the next box would fit', () => {
+    const { pages } = paginate([box(1, 50), { height: 0, pageBreak: true }, box(2, 50), { height: 0, pageBreak: true }, { height: 0, pageBreak: true }, box(3, 10)], geometry);
+    expect(placed(pages)).toEqual([[[1, 50]], [[2, 50]], [], [[3, 50]]]);
+  });
+
   it('gives a page to a document with nothing in it', () => {
     expect(paginate([], geometry).pages).toHaveLength(1);
   });

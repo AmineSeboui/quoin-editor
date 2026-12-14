@@ -36,6 +36,7 @@ function placement(viewport: VisualViewportBox | null): CSSProperties {
   if (viewport === null) return { bottom: 0 };
   const { offsetLeft, offsetTop, height, width, scale } = viewport;
   const shift = 'translateY(-100%)';
+  // physical: the visual viewport's offset is measured from the left of the layout viewport on either kind of page.
   return {
     top: offsetTop + height,
     left: offsetLeft,

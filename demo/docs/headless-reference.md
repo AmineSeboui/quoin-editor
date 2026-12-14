@@ -71,7 +71,7 @@ The editable view with none of the canvas UI: one editable host per text block, 
 function EditorView(props: EditorViewProps): JSX.Element
 ```
 
-[EditorView on GitHub](src/view/react/EditorView.tsx#L64)
+[EditorView on GitHub](src/view/react/EditorView.tsx#L65)
 
 ### EditorViewProps
 
@@ -112,7 +112,7 @@ type EditorViewProps = {
 };
 ```
 
-[EditorViewProps on GitHub](src/view/react/EditorView.tsx#L21)
+[EditorViewProps on GitHub](src/view/react/EditorView.tsx#L22)
 
 ### RendererLabels
 

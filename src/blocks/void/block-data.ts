@@ -1,4 +1,4 @@
-import { replaceBlockStep, type EngineBlock } from '../../engine';
+import { replaceBlockStep, type CodecContext, type EngineBlock, type Inline } from '../../engine';
 import { specFor } from '../../engine/blocks/unknown-spec';
 import type { InternalEditor } from '../../engine/extension/editor';
 import { sameValue } from '../../engine/model/same-value';
@@ -9,11 +9,18 @@ import { opensEditor } from '../block-drawing';
 import { insertBlockToWrite } from '../insert-blocks';
 
 type Data = Record<string, unknown>;
+type Regions = Readonly<Record<string, Inline>>;
 
 const internal = (controller: ViewController) => controller.editor as InternalEditor;
 
 export function readBlockData(controller: ViewController, block: EngineBlock): Data {
   return internal(controller).codec.toQuoin(block).data;
+}
+
+// A region the data writes as it already reads keeps its text, so that writing the rest of the data changes no text.
+function keptText(current: Regions, next: Regions, { inline }: CodecContext): Regions {
+  const same = (key: string) => Object.hasOwn(current, key) && inline.serialize(current[key]) === inline.serialize(next[key]);
+  return Object.fromEntries(Object.keys(next).map((key) => [key, same(key) ? current[key] : next[key]]));
 }
 
 // Read from the state at call time: an editor may write after an await, when the block has changed or gone. The write
@@ -24,7 +31,9 @@ export function writeBlockData(controller: ViewController, blockId: string, data
   const index = doc.index.get(blockId);
   if (index === undefined) return;
   const block = doc.blocks[index];
-  const { attrs, regions } = specFor(schema, block.type).fromData(data, editor.codec.context);
+  const content = specFor(schema, block.type).fromData(data, editor.codec.context);
+  const { attrs } = content;
+  const regions = keptText(block.regions, content.regions, editor.codec.context);
   if (sameValue(attrs, block.attrs) && sameValue(regions, block.regions)) return;
   const tr = editor.createTransaction().step(replaceBlockStep({ ...block, attrs, regions }));
   editor.dispatch(tr.setMeta(HISTORY_GROUP, `block-data:${blockId}`));

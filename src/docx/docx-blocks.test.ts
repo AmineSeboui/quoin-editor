@@ -23,6 +23,9 @@ const MARKERS: Readonly<Record<string, (doc: WordDocument) => boolean>> = {
   BOOKMARK: (doc) => doc.paragraphs.some(({ text }) => text === 'Quoin & docs'),
   MATH: (doc) => doc.paragraphs.some(({ text }) => text === 'e^{i\\pi} + 1 = 0'),
   CHART: (doc) => doc.paragraphs.some(({ text }) => text === '[CHART]'),
+  COLUMNS: (doc) => doc.paragraphs.some(({ text }) => text === 'Left column'),
+  COLUMN_BREAK: (doc) => doc.paragraphs.some(({ text }) => text === 'right item'),
+  COLUMNS_END: (doc) => !doc.paragraphs.some(({ text }) => text.startsWith('[COLUMN')),
 };
 
 describe('the blocks of a Word document', () => {
@@ -103,6 +106,12 @@ describe('the blocks of a Word document', () => {
     expect(doc.paragraphs).toHaveLength(1);
     expect(doc.paragraphs[0]).toMatchObject({ text: '', border: true });
     expect(doc.xml).toContain('<w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="auto"/></w:pBdr>');
+  });
+
+  it('write a page break as a run that breaks the page', async () => {
+    const doc = await exportDocument([md('a', 'One'), { id: 'b', type: 'PAGE_BREAK', data: {} }, md('c', 'Two')]);
+    expect(doc.paragraphs.map(({ text }) => text)).toEqual(['One', '\n', 'Two']);
+    expect(doc.xml).toContain('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
   });
 
   it('write a callout as a shaded table of one cell, with its icon and body', async () => {

@@ -29,6 +29,7 @@ export {
   type UseAutosaveInput,
   type UseAutosaveResult,
 } from './hooks/useAutosave';
-export type { QuoinBlock, UploadResult, UploadFn, BlockEditorProps, BlockPreviewProps } from './types';
+export type { QuoinBlock, UploadResult, UploadFn, BlockEditorProps, BlockPreviewProps, RegionProps } from './types';
+export type { RegionDeclaration } from './blocks/regions/region-declarations';
 export * from './view';
 export * from './engine';

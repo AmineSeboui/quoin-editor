@@ -1,3 +1,4 @@
+import { withWholeGroups } from '../blocks/column-groups';
 import { specFor } from '../blocks/unknown-spec';
 import { indexOfBlock } from '../model/doc';
 import { inlineLength } from '../model/inline';
@@ -69,5 +70,5 @@ export function selectedBlockRange(doc: EngineDoc, selection: Selection | null):
   const start = indexOfBlock(doc, ids[0]);
   let end = start + ids.length;
   for (let index = start; index < start + ids.length; index++) end = Math.max(end, descendantsEnd(doc, index));
-  return { start, end };
+  return withWholeGroups(doc.blocks, { start, end });
 }

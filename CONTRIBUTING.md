@@ -54,7 +54,7 @@ npm run record:demo && npm run render:og
 | `npm run test:coverage` | The same, with the coverage thresholds: 90 percent of lines on `src/engine`, 95 on `src/view`, 97 on `src/blocks`, 98 on `src/ui`, 98 on `src/hooks` (`useAutosave`), 98 on `src/context.tsx` (`useQuoin`), 98 on `src/i18n` (`useLabels`), 97 on `src/canvas` and 97 on `src/menus` |
 | `npm run test:e2e` | The Playwright suite, against a harness served by Vite, bundled first where `CI` is set |
 | `npm run test:e2e:dist` | A smoke set of the Playwright specs in Chromium, against the same harness over the built `dist/` (run `npm run build` first) |
-| `npm run check:css` | Every rule of the built stylesheet is scoped to the editor |
+| `npm run check:css` | Every rule of the built stylesheet is scoped to the editor, and no stylesheet or component sets a left or right inline side, such as `margin-left`, `right-0` or a style's `paddingLeft`, without a `physical:` reason on the line above |
 | `npm run check:directives` | Client entries carry `'use client'`, server entries do not |
 | `npm run check:size` | Each entry stays within its gzip budget |
 | `npm run check:consumer` | Packs the package, installs it in a fresh project and typechecks every entry and every `ts` and `tsx` sample of the README and MIGRATION.md |

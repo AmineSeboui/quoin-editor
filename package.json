@@ -1,6 +1,6 @@
 {
   "name": "quoin-editor",
-  "version": "2.5.0",
+  "version": "2.6.2",
   "description": "Rich markdown editor for React: a Notion-style block editor and rich text editor with real-time collaboration, AI, a slash menu and drag and drop. MIT.",
   "license": "MIT",
   "author": {
@@ -203,6 +203,16 @@
         "default": "./dist/pdf.cjs"
       }
     },
+    "./print": {
+      "import": {
+        "types": "./dist/print.d.ts",
+        "default": "./dist/print.js"
+      },
+      "require": {
+        "types": "./dist/print.d.cts",
+        "default": "./dist/print.cjs"
+      }
+    },
     "./yjs": {
       "import": {
         "types": "./dist/yjs.d.ts",
@@ -261,6 +271,16 @@
       "require": {
         "types": "./dist/source.d.cts",
         "default": "./dist/source.cjs"
+      }
+    },
+    "./page": {
+      "import": {
+        "types": "./dist/page.d.ts",
+        "default": "./dist/page.js"
+      },
+      "require": {
+        "types": "./dist/page.d.cts",
+        "default": "./dist/page.cjs"
       }
     },
     "./table": {
@@ -351,6 +371,16 @@
       "require": {
         "types": "./dist/stats.d.cts",
         "default": "./dist/stats.cjs"
+      }
+    },
+    "./columns": {
+      "import": {
+        "types": "./dist/columns.d.ts",
+        "default": "./dist/columns.js"
+      },
+      "require": {
+        "types": "./dist/columns.d.cts",
+        "default": "./dist/columns.cjs"
       }
     },
     "./catalogue": {

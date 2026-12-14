@@ -43,6 +43,8 @@ export function blockXml(block: EngineBlock, ctx: DocxContext, numId?: number): 
       return paragraphXml(indent, runXml(str(block.attrs.latex), { style: CODE_CHAR_STYLE }));
     case 'TOC':
       return tocXml(ctx.headings, ctx, indent.indent);
+    case 'PAGE_BREAK':
+      return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     default:
       return unknownXml(block, ctx);
   }

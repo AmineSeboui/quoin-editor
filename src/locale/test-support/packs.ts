@@ -21,6 +21,8 @@ export const PACKS: readonly Pack[] = [
       'core.shortcutGroupNames.navigation',
       'core.textColorSample',
       'math.latex',
+      'math.paletteItems.angle',
+      'math.paletteItems.fraction',
       'mention.mentionMenu',
     ],
   },
@@ -60,6 +62,7 @@ export const PACKS: readonly Pack[] = [
       'core.shortcutGroupNames.text',
       'core.textColorSample',
       'math.latex',
+      'math.paletteItems.integral',
     ],
   },
   {
@@ -75,6 +78,8 @@ export const PACKS: readonly Pack[] = [
       'core.namedKeys.tab',
       'core.textColorSample',
       'math.latex',
+      'math.paletteItems.integral',
+      'math.paletteItems.vector',
     ],
   },
   {
@@ -95,6 +100,7 @@ export const PACKS: readonly Pack[] = [
       'core.shortcutGroupNames.menus',
       'core.textColorSample',
       'math.latex',
+      'math.paletteItems.integral',
     ],
   },
   {

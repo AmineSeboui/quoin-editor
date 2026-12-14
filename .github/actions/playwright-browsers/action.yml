@@ -38,7 +38,8 @@ runs:
       run: npx playwright install $BROWSERS
 
     # The packages are kept with the apt lists they were resolved against, so a runner on the same image installs
-    # them without apt-get update and never waits on a mirror. A new image starts a new entry.
+    # them without apt-get update. Runners of one image differ by a package or two, which apt then fetches alone.
+    # A new image starts a new entry.
     - id: apt
       uses: actions/cache/restore@v6
       with:
@@ -58,8 +59,8 @@ runs:
           packages+=("${name%%_*}")
         done
         sudo cp "$cache"/archives/*.deb /var/cache/apt/archives/
-        sudo apt-get -o Dir::State::Lists="$cache/lists" install -y --no-download --no-install-recommends "${packages[@]}" || {
-          echo "::warning::The cached apt packages did not install offline, so they come from the mirror."
+        sudo apt-get -o Dir::State::Lists="$cache/lists" install -y --no-install-recommends "${packages[@]}" || {
+          echo "::warning::The cached apt packages did not install, so they come from the mirror."
           npx playwright install-deps $BROWSERS
         }
 

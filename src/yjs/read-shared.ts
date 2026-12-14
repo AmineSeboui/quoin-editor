@@ -4,7 +4,7 @@ import type { EngineBlock, EngineDoc } from '../engine/model/types';
 import { isAtomEmbed, readMarker, regionNameOf, type Marker } from './doc-shape';
 import { inlineOfOps, type InsertOp } from './inline-codec';
 import { createLayout, emptySpan, type Entry, type Layout, type Region, type Seg, type Span } from './layout';
-import { noRequiredRegions, type RequiredRegions } from './required-regions';
+import { holdsOnly, noRequiredRegions, type RequiredRegions } from './required-regions';
 
 type Op = { insert: unknown; attributes?: Record<string, unknown> };
 type Reader = ReturnType<typeof reader>;
@@ -75,7 +75,7 @@ export function reader(required: RequiredRegions) {
       // A region a text block's type does not have, which concurrent type changes or table edits can leave, reads as
       // one the type lacks, or as none.
       const needed = required(markers.get(entry)!.type);
-      if (needed.length > 0 && !needed.includes(name)) name = needed.find(missing) ?? null;
+      if (holdsOnly(needed) && !needed.includes(name)) name = needed.find(missing) ?? null;
       if (name !== null && missing(name)) {
         const region: Region = { name, entry, segs: [] };
         entry.regions.push(region);

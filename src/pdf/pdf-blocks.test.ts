@@ -9,6 +9,11 @@ const rgb = (hex: string) => [0, 2, 4].map((at) => Math.round((parseInt(hex.slic
 const TEXT_WIDTH = 595.28 - 144;
 
 describe('toPdf blocks', () => {
+  it('ends a page at a page break', async () => {
+    const pdf = await exportPdf([md('a', 'One'), { id: 'b', type: 'PAGE_BREAK', data: {} }, md('c', 'Two')]);
+    expect(pdf.pages.map((page) => page.shows.map(({ text }) => text))).toEqual([['One'], ['Two']]);
+  });
+
   it('draws headings bold and larger by level, in their colour, on their background and alignment', async () => {
     const pdf = await exportPdf([
       md('h1', '# Title', { data: { markdown: '# Title', color: 'red', background: 'blue', align: 'center' } }),

@@ -375,7 +375,7 @@ type CalloutTone = 'info' | 'tip' | 'success' | 'warning' | 'danger';
 const coreBlockSpecs: BlockSpec[]
 ```
 
-[coreBlockSpecs on GitHub](src/engine/blocks/core-specs.ts#L15)
+[coreBlockSpecs on GitHub](src/engine/blocks/core-specs.ts#L16)
 
 ### createBlockCodec
 

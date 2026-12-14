@@ -1,17 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { BlockCanvas, coreBlocks, type QuoinBlock, type QuoinEditorHandle, type UploadFn } from 'quoin-editor';
+import { BlockCanvas, type QuoinBlock, type QuoinEditorHandle, type UploadFn } from 'quoin-editor';
 import { arLabels } from 'quoin-editor/locale-ar';
 import { removeBlocksStep } from 'quoin-editor/headless';
-import { bookmarkDemo } from './bookmark-demo';
 import { READER_COMMENTS } from './comment-host';
 import { fixtureDataUrl } from './fixture-png';
 import { everyBlock } from './every-block-doc';
-import { EVERY_FEATURE, extensions } from './harness-extensions';
-import { noteDemo } from './note-demo';
-import { tickDemo } from './tick-demo';
+import { blockTypes } from './harness-block-types';
+import { extensions } from './harness-extensions';
 import { timeEdits } from './time-edits';
-
-const blockTypes = EVERY_FEATURE ? coreBlocks : [...coreBlocks, bookmarkDemo, noteDemo, tickDemo];
 
 const params = new URLSearchParams(location.search);
 const READ_ONLY = params.get('readonly') === '1' || READER_COMMENTS;
@@ -61,8 +57,19 @@ const paragraphs = (count: number): QuoinBlock[] =>
     data: { markdown: `Paragraph ${i} of a large document, with some words in it.` },
   }));
 
+// What a spec saved before it loaded the page again, as a host would store the blocks it was given.
+const stored = (): QuoinBlock[] => JSON.parse(sessionStorage.getItem('quoin-stored') ?? '[]') as QuoinBlock[];
+
 const docs: Record<string, QuoinBlock[]> = {
   empty: [],
+  stored: params.get('doc') === 'stored' ? stored() : [],
+  beside: [
+    { id: 'p', type: 'MARKDOWN', data: { markdown: 'A figure and its legend' } },
+    { id: 'img', type: 'IMAGE', data: { storageKey: 'fixture.png', alt: 'A red square', widthPercent: 100 } },
+    { id: 'l1', type: 'MARKDOWN', data: { markdown: '1. Red' } },
+    { id: 'l2', type: 'MARKDOWN', data: { markdown: '2. Square' } },
+    { id: 'slot', type: 'MARKDOWN', data: { markdown: '' } },
+  ],
   every: everyBlock,
   large: paragraphs(1000),
   forty: paragraphs(40),
@@ -105,6 +112,10 @@ const docs: Record<string, QuoinBlock[]> = {
     { id: 'p', type: 'MARKDOWN', data: { markdown: 'Area $x^2$ here' } },
     { id: 'm', type: 'MATH', data: { latex: '\\int_0^1 x\\,dx' } },
     { id: 'q', type: 'MARKDOWN', data: { markdown: 'Below the equation' } },
+  ],
+  'math-arabic': [
+    { id: 'p', type: 'MARKDOWN', data: { markdown: 'نعتبر الدالة $f(x)=2x-1$ هنا' } },
+    { id: 'm', type: 'MATH', data: { latex: '2x-1' } },
   ],
   mention: [
     { id: 'p', type: 'MARKDOWN', data: { markdown: 'Ask [@Ada Lovelace](mention:user:1) today' } },
@@ -206,6 +217,21 @@ const docs: Record<string, QuoinBlock[]> = {
     { id: 'p', type: 'MARKDOWN', data: { markdown: 'top' } },
     { id: 'tk', type: 'TICK_DEMO', data: { done: false } },
     { id: 'q', type: 'MARKDOWN', data: { markdown: 'bottom' } },
+  ],
+  quiz: [
+    { id: 'p', type: 'MARKDOWN', data: { markdown: 'Before the quiz' } },
+    { id: 'qz', type: 'QUIZ_DEMO', data: { question: 'Which is **bold**?', options: ['$x^2$', 'Plain'] } },
+    { id: 'r', type: 'MARKDOWN', data: { markdown: 'After the quiz' } },
+  ],
+  quizColumns: [
+    { id: 'p', type: 'MARKDOWN', data: { markdown: 'Before the columns' } },
+    { id: 's', type: 'COLUMNS', data: { widths: [0.5, 0.5] } },
+    { id: 'a', type: 'MARKDOWN', data: { markdown: 'Left column' } },
+    { id: 'b', type: 'COLUMN_BREAK', data: {} },
+    { id: 'qz', type: 'QUIZ_DEMO', data: { question: 'Which is **bold**?', options: ['$x^2$', 'Plain'] } },
+    { id: 'c', type: 'MARKDOWN', data: { markdown: 'Under the quiz' } },
+    { id: 'e', type: 'COLUMNS_END', data: {} },
+    { id: 'r', type: 'MARKDOWN', data: { markdown: 'After the columns' } },
   ],
   pinned: [
     { id: 'pn', type: 'NOTE_DEMO', data: { note: 'Pinned' } },

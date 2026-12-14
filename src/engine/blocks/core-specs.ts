@@ -2,6 +2,7 @@ import type { BlockSpec } from '../schema/types';
 import { bookmarkSpec } from './bookmark-spec';
 import { calloutSpec } from './callout-spec';
 import { codeSpec } from './code-spec';
+import { columnBreakSpec, columnsEndSpec, columnsSpec } from './columns-spec';
 import { dividerSpec } from './divider-spec';
 import { embedSpec } from './embed-spec';
 import { fileSpec } from './file-spec';
@@ -25,4 +26,7 @@ export const coreBlockSpecs: BlockSpec[] = [
   bookmarkSpec,
   mathSpec,
   tocSpec,
+  columnsSpec,
+  columnBreakSpec,
+  columnsEndSpec,
 ];

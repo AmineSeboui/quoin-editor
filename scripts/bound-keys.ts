@@ -1,3 +1,5 @@
+import { regionBlocksExtension } from '../src/blocks/regions/region-extension';
+import { card } from '../src/blocks/test-support/quiz';
 import { createVoidEditing } from '../src/blocks/void/void-editing';
 import { createCanvasUiStore } from '../src/canvas/ui-store';
 import { aiExtension } from '../src/ai';
@@ -16,6 +18,7 @@ const chordsOf = (extensions: readonly Extension[]) =>
 /** The extensions `BlockCanvas` mounts before the host's, as its source lists them. */
 export const CANVAS_EXTENSIONS = [
   '...coreExtensions()',
+  'regionBlocksExtension(blockTypes)',
   'voidEditing.extension',
   'blockMenuKeymap(uiStore)',
   'slashExtension()',
@@ -29,6 +32,7 @@ export function canvasChords(): string[] {
   const store = createCanvasUiStore();
   return chordsOf([
     ...coreExtensions(),
+    regionBlocksExtension([card]),
     createVoidEditing().extension,
     blockMenuKeymap(store),
     slashExtension(),

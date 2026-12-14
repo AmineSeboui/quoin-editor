@@ -1,3 +1,4 @@
+import { isColumnMarker } from '../blocks/column-groups';
 import type { EngineBlock } from '../model/types';
 
 export type ListKind = 'bullet' | 'ordered' | 'task';
@@ -39,6 +40,7 @@ function append(groups: Group[], entry: Entry): void {
   }
 }
 
+// Column markers draw nothing here: the columns themselves are drawn by whoever reads the groups of columns.
 // A list item or toggle owns the blocks that follow it with a deeper indent, which sit in a frame of their own.
 // Frames stop opening past a fixed depth, so a document cannot nest deeper than the renderer can recurse.
 // A block deeper than its frame expects keeps the difference as its excess.
@@ -46,6 +48,7 @@ export function groupBlocks(blocks: readonly EngineBlock[]): Group[] {
   const root: Group[] = [];
   const frames: Frame[] = [];
   for (const block of blocks) {
+    if (isColumnMarker(block)) continue;
     while (frames.length > 0 && frames[frames.length - 1].owner.block.indent >= block.indent) frames.pop();
     const frame = frames[frames.length - 1];
     const entry: Entry = { block, excess: block.indent - (frame?.depth ?? 0), children: [] };

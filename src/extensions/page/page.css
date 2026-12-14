@@ -1,0 +1,80 @@
+/* A canvas in pages draws its sheets behind its text on screen. Printed, the paper is the sheet, and the header and
+   footer of print.css take the place of each sheet's own. */
+.quoin-page-sheets {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.quoin-page-sheet {
+  position: absolute;
+  inset-inline: 0;
+  background: var(--quoin-background);
+  box-shadow:
+    0 0 0 1px var(--quoin-border),
+    0 1px 3px 0 var(--quoin-shadow);
+}
+
+.quoin-page-header,
+.quoin-page-footer {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  color: var(--quoin-muted-foreground);
+}
+
+.quoin-page-header {
+  top: 0;
+}
+
+.quoin-page-footer {
+  bottom: 0;
+}
+
+.quoin-page-aside {
+  position: absolute;
+  inset-inline-end: 0;
+  top: var(--quoin-page-aside-top);
+  box-sizing: border-box;
+  padding-inline: 0.75rem;
+}
+
+.quoin .quoin-page-break {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+  color: var(--quoin-muted-foreground);
+  font-size: 0.75rem;
+  user-select: none;
+}
+
+.quoin .quoin-page-break::before,
+.quoin .quoin-page-break::after {
+  content: "";
+  flex: 1;
+  border-block-start: 1px dashed var(--quoin-border);
+}
+
+@media screen {
+  .quoin-page-print {
+    display: none;
+  }
+}
+
+@media print {
+  .quoin-page-sheets {
+    display: none;
+  }
+
+  .quoin .quoin-page-break {
+    visibility: hidden;
+  }
+
+  .quoin-page-aside {
+    top: var(--quoin-page-aside-print-top);
+  }
+}

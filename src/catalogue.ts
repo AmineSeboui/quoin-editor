@@ -3,6 +3,7 @@
 import type { Extension } from './engine';
 import { createCatalogue, type CatalogueOptionsOf } from './extensions/create-catalogue';
 // Through each feature's entry, which reaches the whole main entry, for the reason src/table.ts gives.
+import { columnsExtension } from './columns';
 import { diagramExtension } from './diagram';
 import { embedExtension } from './embed';
 import { emojiExtension } from './emoji';
@@ -23,6 +24,7 @@ const features = {
   emoji: emojiExtension,
   find: findExtension,
   stats: statsExtension,
+  columns: columnsExtension,
 };
 
 export type CatalogueOptions = CatalogueOptionsOf<typeof features>;

@@ -6,6 +6,7 @@ function copyThroughTextArea(text: string, doc: Document): boolean {
   area.value = text;
   area.readOnly = true;
   area.setAttribute('aria-hidden', 'true');
+  // physical: the text area is invisible and a pixel wide, so the corner it is fixed in makes no difference.
   area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none';
   const beside = previous !== null && previous !== doc.body ? previous.parentElement : null;
   (beside ?? doc.body).append(area);

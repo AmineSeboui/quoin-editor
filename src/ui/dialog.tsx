@@ -60,6 +60,7 @@ const DialogContent = /* @__PURE__ */ React.forwardRef<
         dir={dir}
         data-slot="dialog-content"
         className={cn(
+          // physical: half the width from the left and back by half its own centres it on either kind of page.
           "quoin fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:max-w-sm",
           className,
         )}

@@ -37,6 +37,14 @@ function cmapDecoder(cmap: string): Decoder {
   for (const block of cmap.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) {
     for (const [, cid, text] of block[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) map.set(parseInt(cid, 16), utf16(text));
   }
+  for (const block of cmap.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) {
+    for (const [, first, last, text] of block[1].matchAll(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g)) {
+      const start = utf16(text);
+      for (let cid = parseInt(first, 16); cid <= parseInt(last, 16); cid++) {
+        map.set(cid, start.slice(0, -1) + String.fromCharCode(start.charCodeAt(start.length - 1) + cid - parseInt(first, 16)));
+      }
+    }
+  }
   return (bytes) => {
     let out = '';
     for (let at = 0; at + 1 < bytes.length; at += 2) out += map.get((bytes[at] << 8) | bytes[at + 1]) ?? '\uFFFD';
@@ -61,6 +69,15 @@ function decoders(file: PdfFile, page: PdfDict): Map<string, { decode: Decoder; 
 
 const numbers = (operands: PdfValue[]) => operands.map(Number);
 
+const times = ([a, b, c, d, e, f]: number[], [g, h, i, j, k, l]: number[]) => [
+  a * g + b * i,
+  a * h + b * j,
+  c * g + d * i,
+  c * h + d * j,
+  e * g + f * i + k,
+  e * h + f * j + l,
+];
+
 /** What a page's content stream draws: its text, filled rectangles, stroked paths and pictures, in page space. */
 export function pageContent(file: PdfFile, index: number): PageContent {
   const page = file.pages[index];
@@ -78,7 +95,10 @@ export function pageContent(file: PdfFile, index: number): PageContent {
     const font = fonts.get(text.font);
     if (!font) throw new Error(`no font ${text.font}`);
     const decoded = strings.map((string) => font.decode(string.bytes)).join('');
-    content.shows.push({ text: decoded, font: font.base, size: text.size, x: text.x, y: text.y, rise: text.rise, color: state.fill, mode: text.mode, skew: text.skew });
+    const [a, b, c, d, e, f] = state.ctm;
+    const [x, y] = [a * text.x + c * text.y + e, b * text.x + d * text.y + f];
+    const size = text.size * Math.hypot(c, d);
+    content.shows.push({ text: decoded, font: font.base, size, x, y, rise: text.rise, color: state.fill, mode: text.mode, skew: text.skew });
   };
   for (;;) {
     lexer.skipSpace();
@@ -101,7 +121,7 @@ export function pageContent(file: PdfFile, index: number): PageContent {
         state = saved.pop()!;
         break;
       case 'cm':
-        state = { ...state, ctm: numbers(args) };
+        state = { ...state, ctm: times(numbers(args), state.ctm) };
         break;
       case 'rg':
       case 'g':

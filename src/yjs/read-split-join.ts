@@ -6,7 +6,7 @@ import type { Step } from '../engine/transform/step';
 import { readMarker, regionNameOf } from './doc-shape';
 import { cleanEntry, indexOf, offsetIn, placeEntries, spanAt, spanStart, type Layout } from './layout';
 import { isPlain, rewritten } from './plain';
-import type { RequiredRegions } from './required-regions';
+import { holdsOnly, type RequiredRegions } from './required-regions';
 import type { DeltaOp } from './text-steps';
 
 const bare = (op: DeltaOp | undefined) => op === undefined || op.attributes === undefined;
@@ -26,7 +26,8 @@ function split(layout: Layout, delta: readonly DeltaOp[], required: RequiredRegi
   const rel = at - spanStart(layout, span);
   if (marker === null || layout.entries.has(marker.id) || seg === undefined) return null;
   if (rel < seg.at || rel > seg.at + seg.length) return null;
-  if (required(marker.type).some((needed) => needed !== name)) return null;
+  const needed = required(marker.type);
+  if (holdsOnly(needed) && needed.some((one) => one !== name)) return null;
   const { id, type, indent, attrs } = marker;
   const created = { id, type, indent, attrs: attrs?.toJSON() ?? {}, region: name, regions: {} };
   return { step: splitBlockStep(span.entry.id, region!.name, offsetIn(seg, rel), created), map };

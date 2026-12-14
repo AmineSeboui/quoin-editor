@@ -1,3 +1,5 @@
+import type { ComponentType } from 'react';
+
 export type { QuoinBlock } from './engine/model/quoin-block';
 
 /** What your upload function resolves with so Quoin can reference the stored file later. */
@@ -20,6 +22,19 @@ export type UploadResult = {
  */
 export type UploadFn = (file: File, category: string) => Promise<UploadResult>;
 
+/** What a block's `Region` takes to place one region of its text. */
+export type RegionProps = {
+  /** A name the definition's `regions` declares. */
+  name: string;
+  /** Which entry of a repeated region, counting from 0. */
+  index?: number;
+  /** What the region shows while it is empty. */
+  placeholder?: string;
+  /** The region's accessible name, the placeholder or else the name by default. */
+  label?: string;
+  className?: string;
+};
+
 /** Props for a block's rendering, which is what you see for every block you are not editing. */
 export type BlockPreviewProps<D = Record<string, unknown>> = {
   data: D;
@@ -30,6 +45,8 @@ export type BlockPreviewProps<D = Record<string, unknown>> = {
    * canvas, so a control that writes should be disabled or hidden without it.
    */
   onChange?: (data: D) => void;
+  /** Places a region of the block's text, typed in place on an editable canvas. Passed when the definition declares `regions`. */
+  Region?: ComponentType<RegionProps>;
 };
 
 /** Props for a block's editing surface; call `onChange` with the whole next data, not a patch. */
@@ -52,4 +69,6 @@ export type BlockEditorProps<D = Record<string, unknown>> = {
   onInsertBlock?: (type: string) => void;
   /** Leaves edit mode and returns to the preview. */
   onDone?: () => void;
+  /** Places a region of the block's text, typed in place. Passed when the definition declares `regions`. */
+  Region?: ComponentType<RegionProps>;
 };

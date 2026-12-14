@@ -26,6 +26,7 @@ function copyOf(shell: HTMLElement): Node {
   return copy;
 }
 
+// physical: client rects are measured from the viewport's left on either kind of page, and so are the copies.
 const place = (element: HTMLElement, { top, left, width }: DragBox) =>
   Object.assign(element.style, { top: `${top}px`, left: `${left}px`, width: `${width}px` });
 
@@ -41,6 +42,7 @@ export const DragOverlay = forwardRef<DragOverlayHandle>(function DragOverlay(_p
       if (element === null) return;
       element.hidden = false;
       element.inert = true;
+      // physical: the origin is read back from the left corner, the one the client rects are measured from.
       Object.assign(element.style, { top: '0px', left: '0px', transform: '' });
       const origin = element.getBoundingClientRect();
       place(element, { ...box, top: box.top - origin.top, left: box.left - origin.left });

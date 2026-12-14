@@ -29,6 +29,8 @@ type BlockDefinitionCommon<D extends object> = {
    * so without one the block's content is invisible there.
    */
   alwaysEditing?: boolean;
+  /** What `QuoinPrint` draws for the block on paper, in place of `preview`, such as a static figure for a live chart. */
+  print?: ComponentType<BlockPreviewProps<D>>;
 };
 
 /**

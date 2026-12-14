@@ -9,6 +9,7 @@ export { deEmojiLabels } from './de/emoji';
 export { deFindLabels } from './de/find';
 export { deMathLabels } from './de/math';
 export { deMentionLabels } from './de/mention';
+export { dePageLabels } from './de/page';
 export { dePresenceLabels } from './de/presence';
 export { deSourceLabels } from './de/source';
 export { deStatsLabels } from './de/stats';

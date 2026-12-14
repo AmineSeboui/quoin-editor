@@ -52,13 +52,13 @@ export const lazyChunks = [
  * @type {PackageEntry[]}
  */
 export const localeEntries = [
-  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_313) },
-  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_930) },
-  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_957) },
-  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(5_975) },
-  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_710) },
-  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_951) },
-  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_262) },
+  { name: 'locale-ar', source: 'src/locale/ar.ts', client: false, total: incrementalBudget(7_354) },
+  { name: 'locale-de', source: 'src/locale/de.ts', client: false, total: incrementalBudget(5_964) },
+  { name: 'locale-es', source: 'src/locale/es.ts', client: false, total: incrementalBudget(5_992) },
+  { name: 'locale-fr', source: 'src/locale/fr.ts', client: false, total: incrementalBudget(6_016) },
+  { name: 'locale-ja', source: 'src/locale/ja.ts', client: false, total: incrementalBudget(6_753) },
+  { name: 'locale-pt', source: 'src/locale/pt.ts', client: false, total: incrementalBudget(5_986) },
+  { name: 'locale-zh', source: 'src/locale/zh.ts', client: false, total: incrementalBudget(6_305) },
 ];
 
 /** @type {PackageEntry[]} */
@@ -71,22 +71,26 @@ export const packageEntries = [
   // The changes between two versions, drawn with the view's node tree: loaded alone, like the view.
   { name: 'diff', source: 'src/diff/index.ts', client: false, total: 28_600 },
   // Word documents written in a browser, a worker or Node, loaded alone like the view: most of it is the block reading.
-  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_600 },
+  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_700 },
   ...localeEntries,
   // PDF files written in a browser, a worker or Node, loaded alone like the Word export, which shares its block reading.
-  { name: 'pdf', source: 'src/pdf/index.ts', client: false, total: incrementalBudget(32_870) },
+  { name: 'pdf', source: 'src/pdf/index.ts', client: false, total: incrementalBudget(33_385) },
+  // A document on paper for a browser to print, drawn by the view's renderer: loaded alone, like the view.
+  { name: 'print', source: 'src/print/index.ts', client: false, total: incrementalBudget(24_683) },
   // Measured as what it adds to the main entry, like a feature: the engine entry it loads is a part of the main entry.
   { name: 'yjs', source: 'src/yjs.ts', client: false, added: incrementalBudget(8_498) },
   // Collaborators drawn in the canvas: a client entry, apart from the adapter, which a worker or a server can load alone.
   { name: 'presence', source: 'src/presence.ts', client: true, added: incrementalBudget(4_870) },
   // Threads the host keeps, which no catalogue option could carry, so it stays out of the catalogue as presence does.
-  { name: 'comments', source: 'src/comments.ts', client: true, added: incrementalBudget(8_089) },
+  { name: 'comments', source: 'src/comments.ts', client: true, added: incrementalBudget(8_087) },
   // The host's model streams through a callback no catalogue option could carry, so it stays out as comments do.
   { name: 'ai', source: 'src/ai.ts', client: true, added: incrementalBudget(11_655) },
   // The hook alone: the grammars it loads build into the prism-grammars chunk, which it leaves out of its measure.
   { name: 'highlight', source: 'src/highlight.ts', client: true, added: incrementalBudget(612) },
   // The pane reads the document through the markdown serialiser the main entry already holds.
   { name: 'source', source: 'src/source.ts', client: true, added: incrementalBudget(770) },
+  // The canvas in pages changes the whole layout, so it stays out of the catalogue, which turns every feature on.
+  { name: 'page', source: 'src/page.ts', client: true, added: incrementalBudget(2_871) },
   ...featureEntries,
   { name: 'catalogue', source: 'src/catalogue.ts', client: true, added: incrementalBudget(34_570) },
 ];

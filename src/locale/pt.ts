@@ -9,6 +9,7 @@ export { ptEmojiLabels } from './pt/emoji';
 export { ptFindLabels } from './pt/find';
 export { ptMathLabels } from './pt/math';
 export { ptMentionLabels } from './pt/mention';
+export { ptPageLabels } from './pt/page';
 export { ptPresenceLabels } from './pt/presence';
 export { ptSourceLabels } from './pt/source';
 export { ptStatsLabels } from './pt/stats';

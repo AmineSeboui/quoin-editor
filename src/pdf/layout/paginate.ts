@@ -1,10 +1,9 @@
 import { createCanvas, type PageCanvas } from '../paint/page-canvas';
 import { createResources, type Resources } from '../paint/resources';
+import type { PageGeometry } from '../../page/page-geometry';
 import type { Box, Frame } from './box';
 
-export type Margins = { readonly top: number; readonly right: number; readonly bottom: number; readonly left: number };
-
-export type PageGeometry = { readonly width: number; readonly height: number; readonly margin: Margins };
+export type { Margins, PageGeometry } from '../../page/page-geometry';
 
 export type Anchor = { readonly page: number; readonly top: number };
 
@@ -53,6 +52,11 @@ export function paginate(boxes: readonly Box[], geometry: PageGeometry, resource
   };
   open();
   boxes.forEach((box, at) => {
+    if (box.pageBreak) {
+      close();
+      open();
+      return;
+    }
     if (box.gap) {
       if (empty) return;
       if (y + box.height > bottom) {

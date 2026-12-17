@@ -23,6 +23,8 @@ export const KATEX_FIXTURES: Readonly<Record<string, string>> = {
     '<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover accent="true"><mrow><mi>A</mi><mi>B</mi><mi>C</mi></mrow><mo stretchy="true">^</mo></mover></mrow><annotation encoding="application/x-tex">\\widehat{ABC}</annotation></semantics></math></span>',
   '\\sum_{k=1}^{n} k':
     '<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></msubsup><mi>k</mi></mrow><annotation encoding="application/x-tex">\\sum_{k=1}^{n} k</annotation></semantics></math></span>',
+  '\\displaystyle\\sum_{k=1}^{n} k':
+    '<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle scriptlevel="0" displaystyle="true"><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>k</mi></mstyle></mrow><annotation encoding="application/x-tex">\\displaystyle\\sum_{k=1}^{n} k</annotation></semantics></math></span>',
   '\\int_0^1 f(x)\\,dx':
     '<span class="katex"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mi>f</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mtext>\u2009</mtext><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">\\int_0^1 f(x)\\,dx</annotation></semantics></math></span>',
   '\\lim_{x \\to +\\infty} f(x)':

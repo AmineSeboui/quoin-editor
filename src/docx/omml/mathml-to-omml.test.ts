@@ -83,6 +83,18 @@ describe('mathmlToOmml on KaTeX output', () => {
     expect([arg(integral, 'm:sub'), arg(integral, 'm:sup'), arg(integral, 'm:e')]).toEqual(['0', '1', 'f(x)\u2009dx']);
   });
 
+  it('places the limits of an n-ary operator where KaTeX drew them, right after its character', () => {
+    const display = first(katex('\\displaystyle\\sum_{k=1}^{n} k'), 'm:nary');
+    expect(kids(childOf(display, 'm:naryPr'))).toEqual(['m:chr', 'm:limLoc']);
+    expect(valOf(display, 'm:limLoc')).toBe('undOvr');
+    expect([arg(display, 'm:sub'), arg(display, 'm:sup'), arg(display, 'm:e')]).toEqual(['k=1', 'n', 'k']);
+    for (const latex of ['\\sum_{k=1}^{n} k', '\\int_0^1 f(x)\\,dx']) {
+      const inline = first(katex(latex), 'm:nary');
+      expect(kids(childOf(inline, 'm:naryPr'))).toEqual(['m:chr', 'm:limLoc']);
+      expect(valOf(inline, 'm:limLoc')).toBe('subSup');
+    }
+  });
+
   it('writes a limit as lim with its limit below, the function after it', () => {
     const formula = katex('\\lim_{x \\to +\\infty} f(x)');
     const limit = first(formula, 'm:limLow');

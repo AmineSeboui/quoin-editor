@@ -1,7 +1,7 @@
 import { str } from '../engine/blocks/data-fields';
 import type { EngineBlock } from '../engine/model/types';
 import { tableCells } from '../engine/render/table-cells';
-import type { DocxContext } from './docx-context';
+import { type DocxContext, TWIPS_PER_PIXEL } from './docx-context';
 import { calloutFill } from '../export/callout-fill';
 import { indentOf, paragraphXml } from './paragraph-xml';
 import { runsXml, runXml } from './runs-xml';
@@ -16,7 +16,7 @@ export const NO_BORDERS = xmlElement(
 type Shell = { readonly ctx: DocxContext; readonly bidiVisual?: boolean; readonly cols: number; readonly indent: number; readonly style?: string; readonly rows: readonly string[] };
 
 function tableShell({ ctx, bidiVisual = ctx.rtl, cols, indent, style, rows }: Shell): string {
-  const width = Math.floor((ctx.page.textWidth - indentOf(indent)) / cols);
+  const width = Math.floor((Math.round(ctx.width * TWIPS_PER_PIXEL) - indentOf(indent)) / cols);
   const props =
     (style ? xmlElement('w:tblStyle', { 'w:val': style }) : '') +
     (bidiVisual ? xmlElement('w:bidiVisual') : '') +

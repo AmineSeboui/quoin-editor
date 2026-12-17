@@ -1,5 +1,7 @@
-import type { Entry, Group } from '../engine/render/block-groups';
+import type { EngineBlock } from '../engine/model/types';
+import { type Entry, type Group, groupBlocks } from '../engine/render/block-groups';
 import { blockXml } from './block-xml';
+import { columnsXml } from './columns-xml';
 import type { DocxContext } from './docx-context';
 import { XML_DECLARATION, xmlElement } from './xml';
 
@@ -52,8 +54,10 @@ const groupsXml = (groups: readonly Group[], ctx: DocxContext): string => groups
 const separateTables = (body: string) =>
   body.replaceAll('</w:tbl><w:tbl>', '</w:tbl><w:p/><w:tbl>').replace(/<\/w:tbl>$/, '</w:tbl><w:p/>');
 
-/** The main part of a Word document: the body of grouped blocks, then the page set up. */
-export function documentXml(groups: readonly Group[], ctx: DocxContext): string {
-  const body = separateTables(groupsXml(groups, ctx)) || '<w:p/>';
+const flowXml = (blocks: readonly EngineBlock[], ctx: DocxContext): string => groupsXml(groupBlocks(blocks), ctx);
+
+/** The main part of a Word document: the blocks, their groups of columns side by side if asked, then the page set up. */
+export function documentXml(blocks: readonly EngineBlock[], ctx: DocxContext, sideBySide = false): string {
+  const body = separateTables(sideBySide ? columnsXml(blocks, ctx, flowXml) : flowXml(blocks, ctx)) || '<w:p/>';
   return XML_DECLARATION + xmlElement('w:document', ctx.equations ? { ...NAMESPACES, ...MATH_NAMESPACE } : NAMESPACES, xmlElement('w:body', {}, body + sectionXml(ctx)));
 }

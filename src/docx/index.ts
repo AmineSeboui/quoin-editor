@@ -3,7 +3,6 @@
 import '../engine/index';
 import { sanitizeHref } from '../engine/markdown/urls';
 import type { QuoinBlock } from '../engine/model/quoin-block';
-import { groupBlocks } from '../engine/render/block-groups';
 import { engineBlocksOf } from '../engine/render/engine-blocks';
 import { collectHeadings } from '../engine/render/toc-node';
 import { createSchema } from '../engine/schema/create-schema';
@@ -58,7 +57,7 @@ export async function toDocx(blocks: readonly QuoinBlock[], options: DocxOptions
   );
   const page = pageSetup(options);
   const ctx = createContext({ schema, page, rtl: options.direction === 'rtl', mathml: options.mathml, resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images, host: hostBlocks(blocks, options.blocks) });
-  const mainPart = documentXml(groupBlocks(engine), ctx);
+  const mainPart = documentXml(engine, ctx, options.columns === 'side-by-side');
   const archive = await zipArchive([
     { path: '[Content_Types].xml', data: encode(contentTypesXml(ctx.media)) },
     { path: '_rels/.rels', data: encode(packageRelationshipsXml()) },

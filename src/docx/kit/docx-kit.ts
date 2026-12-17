@@ -54,9 +54,12 @@ export function createKit(ctx: DocxContext): DocxKit {
   };
 }
 
+/** Where a block's parts are written: in the direction of the document, if it states one, and at the block's width. */
+export const blockScope = (ctx: DocxContext): KitScope => ({ direction: ctx.rtl ? 'rtl' : undefined, width: ctx.width });
+
 /** The parts a host writer gave, written at the top of the block; throws when one is no part of this export's kit. */
 export function partsXml(parts: unknown, ctx: DocxContext): string {
-  const scope: KitScope = { direction: ctx.rtl ? 'rtl' : undefined, width: ctx.width };
+  const scope = blockScope(ctx);
   return partWrites(parts, ownerOf(ctx))
     .map((write) => write(scope))
     .join('');

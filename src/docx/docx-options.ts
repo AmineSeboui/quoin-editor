@@ -25,6 +25,11 @@ export type DocxOptions = {
   direction?: 'ltr' | 'rtl';
   /** The proofing language as a tag such as `ar-TN`, English (United States) by default. */
   lang?: string;
+  /**
+   * How a group of columns is written: one column after the other by default, or side by side as a table with no
+   * borders, a cell per column at its stored share of the width. A block in a column has the width of its cell's text.
+   */
+  columns?: 'stacked' | 'side-by-side';
   schema?: Schema;
   /**
    * A writer for each of the host's own block types, by type, which builds the block's paragraphs and tables with the

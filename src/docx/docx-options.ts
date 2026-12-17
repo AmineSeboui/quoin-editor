@@ -20,6 +20,10 @@ export type DocxOptions = {
   /** The page margins in millimetres, 25.4 (one inch) on every side by default. */
   page?: { margins?: DocxMargins };
   style?: DocxStyle;
+  /** The direction of the document, left to right by default. */
+  direction?: 'ltr' | 'rtl';
+  /** The proofing language as a tag such as `ar-TN`, English (United States) by default. */
+  lang?: string;
   schema?: Schema;
   /** The address of a stored picture or file. One that is no http, https, blob, data or relative address is left out. */
   resolveAssetUrl?: (storageKey: string) => string;

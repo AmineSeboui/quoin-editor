@@ -17,6 +17,7 @@ export type DocxContext = {
   readonly resolveAssetUrl: (storageKey: string) => string | null;
   readonly baseUrl?: string;
   readonly page: PageSetup;
+  readonly rtl: boolean;
   /** The CSS pixels available to the block being written. */
   readonly width: number;
   readonly headings: readonly Heading[];
@@ -35,12 +36,12 @@ const TWIPS_PER_PIXEL = 15;
 // The styles and numbering parts take the first two relationship ids.
 const FIRST_RELATIONSHIP = 3;
 
-export type ContextInput = Pick<DocxContext, 'schema' | 'resolveAssetUrl' | 'baseUrl' | 'headings' | 'page'> & {
+export type ContextInput = Pick<DocxContext, 'schema' | 'resolveAssetUrl' | 'baseUrl' | 'headings' | 'page'> & { readonly rtl?: boolean } & {
   readonly images: ReadonlyMap<string, LoadedImage | null>;
 };
 
 // Bookmark names starting with an underscore are hidden in Word's bookmark list.
-export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page, images }: ContextInput): DocxContext {
+export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page, rtl = false, images }: ContextInput): DocxContext {
   const bookmarks = new Map(headings.map(({ blockId }, at) => [blockId, `_q${at + 1}`]));
   const relationships: Relationship[] = [];
   const lists: ListNumbering[] = [];
@@ -63,6 +64,7 @@ export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page
     resolveAssetUrl,
     baseUrl,
     page,
+    rtl,
     width: page.textWidth / TWIPS_PER_PIXEL,
     headings,
     bookmarks,

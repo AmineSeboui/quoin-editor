@@ -12,6 +12,7 @@ export type RunProps = {
   readonly underline?: boolean;
   readonly shade?: string;
   readonly vertAlign?: 'subscript' | 'superscript';
+  readonly rtl?: boolean;
 };
 
 const HIGHLIGHT = 'yellow';
@@ -65,6 +66,7 @@ export function runPropertiesXml(props: RunProps): string {
     props.underline ? xmlElement('w:u', { 'w:val': 'single' }) : '',
     props.shade === undefined ? '' : xmlElement('w:shd', { 'w:val': 'clear', 'w:color': 'auto', 'w:fill': props.shade }),
     props.vertAlign === undefined ? '' : xmlElement('w:vertAlign', { 'w:val': props.vertAlign }),
+    on(props.rtl, 'w:rtl'),
   ].join('');
   return inner === '' ? '' : xmlElement('w:rPr', {}, inner);
 }

@@ -43,14 +43,14 @@ export async function toDocx(blocks: readonly QuoinBlock[], options: DocxOptions
     },
   );
   const page = pageSetup(options);
-  const ctx = createContext({ schema, page, resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images });
+  const ctx = createContext({ schema, page, rtl: options.direction === 'rtl', resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images });
   const mainPart = documentXml(groupBlocks(engine), ctx);
   const archive = await zipArchive([
     { path: '[Content_Types].xml', data: encode(contentTypesXml(ctx.media)) },
     { path: '_rels/.rels', data: encode(packageRelationshipsXml()) },
     { path: 'docProps/core.xml', data: encode(corePropertiesXml(options.title)) },
     { path: 'word/document.xml', data: encode(mainPart) },
-    { path: 'word/styles.xml', data: encode(stylesXml(options.style)) },
+    { path: 'word/styles.xml', data: encode(stylesXml(options.style, options.direction === 'rtl', options.lang)) },
     { path: 'word/numbering.xml', data: encode(numberingXml(ctx.lists)) },
     { path: 'word/_rels/document.xml.rels', data: encode(documentRelationshipsXml(ctx.relationships)) },
     ...ctx.media.map(({ path, data }) => ({ path, data })),

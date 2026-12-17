@@ -1,5 +1,6 @@
 import type { Inline, InlineNode, Mark } from '../engine/model/types';
 import type { DocxContext } from './docx-context';
+import { isRtlText } from './direction';
 import { propsOf, runPropertiesXml, type RunProps } from './run-properties';
 import { CODE_CHAR_STYLE } from './style-ids';
 import { linkTarget } from '../export/link-target';
@@ -20,11 +21,14 @@ function linkOf(marks: readonly Mark[], baseUrl: string | undefined): string | n
   return link ? linkTarget(link.attrs?.href ?? '', baseUrl) : null;
 }
 
+const directed = (props: RunProps, text: string, ctx: DocxContext): RunProps =>
+  ctx.rtl && isRtlText(text) ? { ...props, rtl: true } : props;
+
 function nodeRun(node: InlineNode, ctx: DocxContext, base: RunProps, linked: boolean): string {
   const props = propsOf(node.marks, base, linked);
-  if (node.kind === 'text') return runXml(node.text, props);
+  if (node.kind === 'text') return runXml(node.text, directed(props, node.text, ctx));
   const text = ctx.schema.atoms.get(node.type)?.plainText(node.attrs) ?? '';
-  return runXml(text, node.type === 'math' ? { ...props, style: CODE_CHAR_STYLE } : props);
+  return runXml(text, node.type === 'math' ? { ...props, style: CODE_CHAR_STYLE } : directed(props, text, ctx));
 }
 
 /** The runs of an inline region, those under one safe link gathered in a hyperlink to it. */

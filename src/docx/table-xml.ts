@@ -13,12 +13,13 @@ const NO_BORDERS = xmlElement(
   ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((side) => xmlElement(`w:${side}`, { 'w:val': 'nil' })).join(''),
 );
 
-type Shell = { readonly ctx: DocxContext; readonly cols: number; readonly indent: number; readonly style?: string; readonly rows: readonly string[] };
+type Shell = { readonly ctx: DocxContext; readonly bidiVisual?: boolean; readonly cols: number; readonly indent: number; readonly style?: string; readonly rows: readonly string[] };
 
-function tableShell({ ctx, cols, indent, style, rows }: Shell): string {
+function tableShell({ ctx, bidiVisual = ctx.rtl, cols, indent, style, rows }: Shell): string {
   const width = Math.floor((ctx.page.textWidth - indentOf(indent)) / cols);
   const props =
     (style ? xmlElement('w:tblStyle', { 'w:val': style }) : '') +
+    (bidiVisual ? xmlElement('w:bidiVisual') : '') +
     xmlElement('w:tblW', { 'w:w': width * cols, 'w:type': 'dxa' }) +
     (indent > 0 ? xmlElement('w:tblInd', { 'w:w': indentOf(indent), 'w:type': 'dxa' }) : '') +
     (style ? '' : NO_BORDERS);

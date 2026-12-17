@@ -10,11 +10,21 @@ export type ParagraphProps = {
   readonly indent?: number;
   readonly hanging?: number;
   readonly align?: unknown;
+  readonly rtl?: boolean;
 };
 
 export const INDENT_STEP = 720;
 
 const JUSTIFY: Readonly<Record<string, string>> = { left: 'left', center: 'center', right: 'right', justify: 'both' };
+
+const SIDE: Readonly<Record<string, string>> = { start: 'left', end: 'right' };
+const SIDE_RTL: Readonly<Record<string, string>> = { start: 'right', end: 'left' };
+
+function justification({ align, rtl }: ParagraphProps): string | undefined {
+  if (align === 'start' || align === 'end') return (rtl ? SIDE_RTL : SIDE)[align];
+  const named = alignOrUndefined(align);
+  return named === undefined ? undefined : JUSTIFY[named];
+}
 
 const BOTTOM_BORDER = xmlElement(
   'w:pBdr',
@@ -29,7 +39,7 @@ function numberingXml({ numId, level }: ParagraphProps): string {
 
 /** The paragraph properties as Word reads them, in the order its schema sets. */
 function paragraphPropsXml(props: ParagraphProps): string {
-  const align = alignOrUndefined(props.align);
+  const align = justification(props);
   const indented = (props.indent ?? 0) > 0 || props.hanging !== undefined;
   const inner = [
     props.style === undefined ? '' : xmlElement('w:pStyle', { 'w:val': props.style }),
@@ -37,7 +47,7 @@ function paragraphPropsXml(props: ParagraphProps): string {
     props.border ? BOTTOM_BORDER : '',
     props.shade === undefined ? '' : xmlElement('w:shd', { 'w:val': 'clear', 'w:color': 'auto', 'w:fill': props.shade }),
     indented ? xmlElement('w:ind', { 'w:left': props.indent ?? 0, 'w:hanging': props.hanging }) : '',
-    align === undefined ? '' : xmlElement('w:jc', { 'w:val': JUSTIFY[align] }),
+    align === undefined ? '' : xmlElement('w:jc', { 'w:val': align }),
   ].join('');
   return inner === '' ? '' : xmlElement('w:pPr', {}, inner);
 }

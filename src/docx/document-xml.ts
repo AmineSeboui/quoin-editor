@@ -9,7 +9,7 @@ const NAMESPACES = {
   'xmlns:wp': 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
 };
 
-const sectionXml = ({ page }: DocxContext) =>
+const sectionXml = ({ page, rtl }: DocxContext) =>
   xmlElement(
     'w:sectPr',
     {},
@@ -22,7 +22,8 @@ const sectionXml = ({ page }: DocxContext) =>
         'w:header': 708,
         'w:footer': 708,
         'w:gutter': 0,
-      }),
+      }) +
+      (rtl ? '<w:bidi/>' : ''),
   );
 
 const LEVELS = 9;

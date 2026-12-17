@@ -1,4 +1,5 @@
 import type { DocxStyle } from './docx-options';
+import { langAttributes } from './direction';
 import { CODE_CHAR_STYLE, CODE_STYLE } from './style-ids';
 import { XML_DECLARATION, xmlElement } from './xml';
 
@@ -32,8 +33,8 @@ const headings: Style[] = HEADING_SIZES.map((size, at) => ({
 const border = (color: string) => (side: string) =>
   xmlElement(`w:${side}`, { 'w:val': 'single', 'w:sz': 4, 'w:space': 0, 'w:color': color });
 
-const styles = (tableBorder: string): Style[] => [
-  { type: 'paragraph', id: 'Normal', name: 'Normal', pPr: '<w:spacing w:after="120" w:line="276" w:lineRule="auto"/>' },
+const styles = (tableBorder: string, rtl: boolean): Style[] => [
+  { type: 'paragraph', id: 'Normal', name: 'Normal', pPr: `${rtl ? '<w:bidi/>' : ''}<w:spacing w:after="120" w:line="276" w:lineRule="auto"/>` },
   ...headings,
   {
     type: 'paragraph',
@@ -75,18 +76,19 @@ const styles = (tableBorder: string): Style[] => [
 
 const halfPoints = (points: number) => Math.round(points * 2);
 
-const defaults = ({ font = 'Calibri', complexFont = 'Calibri', size = 11, complexSize = 11 }: DocxStyle) =>
+const defaults = ({ font = 'Calibri', complexFont = 'Calibri', size = 11, complexSize = 11 }: DocxStyle, lang?: string) =>
   '<w:docDefaults><w:rPrDefault><w:rPr>' +
   xmlElement('w:rFonts', { 'w:ascii': font, 'w:hAnsi': font, 'w:eastAsia': font, 'w:cs': complexFont }) +
   xmlElement('w:sz', { 'w:val': halfPoints(size) }) +
   xmlElement('w:szCs', { 'w:val': halfPoints(complexSize) }) +
-  '<w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults>';
+  xmlElement('w:lang', lang ? { 'w:val': langAttributes(lang).val, 'w:bidi': langAttributes(lang).bidi } : { 'w:val': 'en-US' }) +
+  '</w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults>';
 
 /** The styles part: the paragraph, character and table styles the body names. */
-export const stylesXml = (style: DocxStyle = {}): string =>
+export const stylesXml = (style: DocxStyle = {}, rtl = false, lang?: string): string =>
   XML_DECLARATION +
   xmlElement(
     'w:styles',
     { 'xmlns:w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main' },
-    defaults(style) + styles(style.tableBorder ?? 'BFBFBF').map(styleXml).join(''),
+    defaults(style, lang) + styles(style.tableBorder ?? 'BFBFBF', rtl).map(styleXml).join(''),
   );

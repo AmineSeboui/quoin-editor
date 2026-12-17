@@ -60,7 +60,9 @@ export function runPropertiesXml(props: RunProps): string {
   const inner = [
     props.style === undefined ? '' : xmlElement('w:rStyle', { 'w:val': props.style }),
     on(props.bold, 'w:b'),
+    on(props.bold && props.rtl, 'w:bCs'),
     on(props.italic, 'w:i'),
+    on(props.italic && props.rtl, 'w:iCs'),
     on(props.strike, 'w:strike'),
     props.color === undefined ? '' : xmlElement('w:color', { 'w:val': props.color }),
     props.underline ? xmlElement('w:u', { 'w:val': 'single' }) : '',

@@ -35,7 +35,7 @@ describe('right to left documents', () => {
     const styles = textOf(doc.entries, 'word/styles.xml');
     expect(styles).toMatch(/w:styleId="Normal"[^]*?<w:pPr><w:bidi\/><w:spacing/);
     expect(styles).toContain('<w:lang w:bidi="ar-TN"/>');
-    expect(doc.xml).toMatch(/<w:cols[^>]*\/><w:bidi\/>|<w:pgMar[^>]*\/><w:bidi\/>/);
+    expect(doc.xml).toMatch(/<w:pgMar[^>]*\/><w:bidi\/><\/w:sectPr>/);
     expect(doc.xml).toContain('<w:tblStyle w:val="TableGrid"/><w:bidiVisual/><w:tblW');
     expect(doc.run('نعتبر الدالّة ').props).toHaveProperty('rtl');
     expect(doc.run('f(x)').props).not.toHaveProperty('rtl');
@@ -57,8 +57,34 @@ describe('right to left documents', () => {
 
 describe('start and end alignment', () => {
   it('map to left and right in a left to right paragraph and the other way round in a right to left one', () => {
-    const jc = (align: 'start' | 'end', rtl: boolean) => paragraphXml({ align, rtl }, '').match(/w:jc w:val="(\w+)"/)?.[1];
-    expect([jc('start', false), jc('end', false)]).toEqual(['left', 'right']);
-    expect([jc('start', true), jc('end', true)]).toEqual(['right', 'left']);
+    const jc = (align: 'start' | 'end', direction: 'ltr' | 'rtl') =>
+      paragraphXml({ align, direction }, '').match(/w:jc w:val="(\w+)"/)?.[1];
+    expect([jc('start', 'ltr'), jc('end', 'ltr')]).toEqual(['left', 'right']);
+    expect([jc('start', 'rtl'), jc('end', 'rtl')]).toEqual(['right', 'left']);
+  });
+});
+
+describe('paragraph direction', () => {
+  it('writes its own bidi at its place and maps start and end by it', () => {
+    expect(paragraphXml({ direction: 'ltr', align: 'start' }, '')).toBe('<w:p><w:pPr><w:bidi w:val="0"/><w:jc w:val="left"/></w:pPr></w:p>');
+    expect(paragraphXml({ direction: 'rtl', align: 'start' }, '')).toBe('<w:p><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr></w:p>');
+    expect(paragraphXml({ shade: 'AA', direction: 'rtl', indent: 720 }, '')).toMatch(/<w:shd[^>]*\/><w:bidi\/><w:ind/);
+    expect(paragraphXml({ align: 'start' }, '')).toBe('<w:p><w:pPr><w:jc w:val="left"/></w:pPr></w:p>');
+  });
+});
+
+describe('complex script emphasis', () => {
+  const emphasised: QuoinBlock[] = [
+    { id: 'a', type: 'MARKDOWN', data: { markdown: '**عريض** *مائل* **bold** *italic*' }, indent: 0 },
+  ];
+
+  it('adds bCs and iCs to right to left runs only', async () => {
+    const doc = await exportDocument(emphasised, { direction: 'rtl' });
+    expect(doc.run('عريض').props).toHaveProperty('bCs');
+    expect(doc.run('مائل').props).toHaveProperty('iCs');
+    expect(doc.run('bold').props).not.toHaveProperty('bCs');
+    expect(doc.run('italic').props).not.toHaveProperty('iCs');
+    expect(doc.xml).toContain('<w:b/><w:bCs/>');
+    expect(doc.xml).toContain('<w:i/><w:iCs/>');
   });
 });

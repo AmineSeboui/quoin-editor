@@ -17,6 +17,9 @@ Every release of `quoin-editor` is listed here, newest first, in the spirit of [
 - A kit cell that holds nothing or ends with a table closes with the paragraph Word needs there at 1 pt high, with no space around it, so it adds no line of text to the cell.
 - `toDocx` takes `columns: 'side-by-side'`, which writes each group of columns as a table with no borders, a cell per column at its stored share of the width, holding that column's blocks, and keeps it on one page, as `QuoinPrint` does. Word cuts a group taller than a page at the foot of the page and drops the rest, so a host puts side by side only what fits on one page. The columns follow the document's direction, so on a right to left page the first column is on the right. A table, a picture or a host's writer in a column has the width of its cell's text. By default, or with `'stacked'`, the columns are written one after the other, as before.
 
+### Fixed
+- `toDocx` writes a table or a callout indented deeper than the width of the text at a width of 0 with its indent at that width, 9026 twips on the default page, where it wrote negative widths, which Word does not take. In 2.7.1 this happened from 13 levels of indent.
+
 ## 2.7.1 (2026-12-15)
 
 ### Fixed

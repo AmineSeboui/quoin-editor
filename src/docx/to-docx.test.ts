@@ -97,13 +97,14 @@ describe('toDocx', () => {
   });
 
   it('writes the fonts, sizes and table border color of the style option', async () => {
-    const style = { font: 'Times New Roman', complexFont: 'Traditional Arabic', size: 11, complexSize: 14, tableBorder: '111111' };
+    const style = { font: 'Times New Roman', complexFont: 'Traditional Arabic', size: 12, complexSize: 14, tableBorder: '111111' };
     const { entries } = await exportDocument([], { style });
     const styles = textOf(entries, 'word/styles.xml');
     expect(styles).toContain('w:ascii="Times New Roman"');
     expect(styles).toContain('w:cs="Traditional Arabic"');
-    expect(styles).toContain('<w:sz w:val="22"/>');
-    expect(styles).toContain('<w:szCs w:val="28"/>');
+    const defaults = styles.slice(styles.indexOf('<w:rPrDefault>'), styles.indexOf('</w:rPrDefault>'));
+    expect(defaults).toContain('<w:sz w:val="24"/>');
+    expect(defaults).toContain('<w:szCs w:val="28"/>');
     expect(styles).toContain('w:color="111111"');
     expect(styles).not.toContain('BFBFBF"/></w:top>');
   });

@@ -20,7 +20,7 @@ import { webBase } from '../export/link-target';
 import { zipArchive } from './zip';
 
 export type { FetchAsset } from '../export/fetch-asset';
-export type { DocxOptions } from './docx-options';
+export type { DocxMargins, DocxOptions, DocxStyle } from './docx-options';
 
 const WORD_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const IMAGE_TIMEOUT = 10_000;

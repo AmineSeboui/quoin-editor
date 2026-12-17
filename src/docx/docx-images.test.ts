@@ -53,6 +53,14 @@ describe('the pictures of a Word document', () => {
     ]);
   });
 
+  it('scale a picture wider than the page down to the text width between the margins of the page option', async () => {
+    const fetchAsset = () => Promise.resolve(pngHeader(4000, 1000));
+    const page = { margins: { top: 14, right: 14, bottom: 12, left: 14 } };
+    const doc = await exportDocument([image('w', { url: 'https://a.test/wide' })], { fetchAsset, page });
+    const cx = Math.round((10318 / 15) * EMU_PER_PIXEL);
+    expect(extents(doc.xml)).toEqual([[cx, Math.round(cx / 4)]]);
+  });
+
   it('draw a picture whose size it cannot read at a default size', async () => {
     const doc = await exportDocument([image('j', { url: 'https://a.test/j' })], {
       fetchAsset: () => Promise.resolve(Uint8Array.from([0xff, 0xd8, 0xff, 0xd9])),

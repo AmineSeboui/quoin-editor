@@ -11,6 +11,7 @@ import { createContext } from './docx-context';
 import type { DocxOptions } from './docx-options';
 import { hostBlocks } from './host-blocks';
 import { pageSetup } from './page-setup';
+import { checkedStyle } from './checked-style';
 import { documentXml } from './document-xml';
 import { loadImages } from '../export/images';
 import { numberingXml } from './numbering-xml';
@@ -43,6 +44,8 @@ const encode = (xml: string) => new TextEncoder().encode(xml);
 
 /** The blocks as a Word document. It runs in a browser, a worker or Node 18 and later, with no DOM and no dependency. */
 export async function toDocx(blocks: readonly QuoinBlock[], options: DocxOptions = {}): Promise<Blob> {
+  const page = pageSetup(options);
+  const style = checkedStyle(options.style);
   const schema = options.schema ?? createSchema();
   const resolveAssetUrl = options.resolveAssetUrl ?? sanitizeHref;
   const engine = engineBlocksOf(blocks, schema);
@@ -55,7 +58,6 @@ export async function toDocx(blocks: readonly QuoinBlock[], options: DocxOptions
       concurrency: options.imageConcurrency ?? IMAGE_CONCURRENCY,
     },
   );
-  const page = pageSetup(options);
   const ctx = createContext({ schema, page, rtl: options.direction === 'rtl', mathml: options.mathml, resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images, host: hostBlocks(blocks, options.blocks) });
   const mainPart = documentXml(engine, ctx, options);
   const archive = await zipArchive([
@@ -63,7 +65,7 @@ export async function toDocx(blocks: readonly QuoinBlock[], options: DocxOptions
     { path: '_rels/.rels', data: encode(packageRelationshipsXml()) },
     { path: 'docProps/core.xml', data: encode(corePropertiesXml(options.title)) },
     { path: 'word/document.xml', data: encode(mainPart) },
-    { path: 'word/styles.xml', data: encode(stylesXml(options.style, options.direction === 'rtl', options.lang)) },
+    { path: 'word/styles.xml', data: encode(stylesXml(style, options.direction === 'rtl', options.lang)) },
     { path: 'word/numbering.xml', data: encode(numberingXml(ctx.lists)) },
     { path: 'word/_rels/document.xml.rels', data: encode(documentRelationshipsXml(ctx.relationships)) },
     ...ctx.media.map(({ path, data }) => ({ path, data })),

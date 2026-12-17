@@ -9,11 +9,11 @@ export type DocxStyle = {
   font?: string;
   /** The font of complex scripts such as Arabic, Calibri by default. */
   complexFont?: string;
-  /** The size of Latin text in points, 11 by default. */
+  /** The size of Latin text in points, above 0, 11 by default. */
   size?: number;
-  /** The size of complex scripts in points, 11 by default. */
+  /** The size of complex scripts in points, above 0, 11 by default. */
   complexSize?: number;
-  /** The color of table borders as hex digits with no `#`, BFBFBF by default. */
+  /** The color of table borders as six hex digits, a leading `#` dropped, BFBFBF by default. */
   tableBorder?: string;
   /**
    * The height in points of the paragraph Word needs between two tables that touch and after a table that ends the
@@ -25,8 +25,12 @@ export type DocxStyle = {
 };
 
 export type DocxOptions = {
-  /** The page margins in millimetres, 25.4 (one inch) on every side by default. */
+  /**
+   * The page margins in millimetres, 25.4 (one inch) on every side by default. `toDocx` throws a TypeError that names a
+   * margin that is no number of 0 or more, and margins that leave the text no width or no height on the A4 page.
+   */
   page?: { margins?: DocxMargins };
+  /** The fonts and sizes of the text and the color of table borders. `toDocx` throws a TypeError that names a size or a color it cannot write. */
   style?: DocxStyle;
   /** The direction of the document, left to right by default. */
   direction?: 'ltr' | 'rtl';

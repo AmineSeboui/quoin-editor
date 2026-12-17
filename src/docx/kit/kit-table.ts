@@ -1,4 +1,5 @@
 import { type DocxContext, TWIPS_PER_PIXEL } from '../docx-context';
+import { gapXml } from '../gap-xml';
 import { NO_BORDERS } from '../table-xml';
 import { xmlElement } from '../xml';
 import { type DocxCell, type DocxPart, type DocxRow, type DocxTableStyle, type KitScope, type KitWrite, newPart, partWrites } from './kit-types';
@@ -73,7 +74,7 @@ function cellXml(cell: Cell, width: number, direction: Direction): string {
     (cell.span > 1 ? xmlElement('w:gridSpan', { 'w:val': cell.span }) : '') +
     bordersXml(cell.borders) +
     (cell.valign === undefined ? '' : xmlElement('w:vAlign', { 'w:val': cell.valign }));
-  const last = content === '' || content.endsWith('</w:tbl>') ? '<w:p/>' : '';
+  const last = content === '' || content.endsWith('</w:tbl>') ? gapXml(1) : '';
   return xmlElement('w:tc', {}, xmlElement('w:tcPr', {}, props) + content + last);
 }
 

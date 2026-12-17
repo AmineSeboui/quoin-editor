@@ -28,6 +28,8 @@ export type DocxOptions = {
   /**
    * How a group of columns is written: one column after the other by default, or side by side as a table with no
    * borders, a cell per column at its stored share of the width. A block in a column has the width of its cell's text.
+   * Side by side, a group moves whole to the next page rather than break, and Word cuts a group taller than a page at
+   * the foot of the page and drops the rest, so put side by side only what fits on one page.
    */
   columns?: 'stacked' | 'side-by-side';
   schema?: Schema;

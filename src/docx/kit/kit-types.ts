@@ -18,7 +18,15 @@ export type DocxCell = {
 };
 
 /** A row filled to the end of the grid with an empty cell when its cells take fewer columns. */
-export type DocxRow = { cells: readonly DocxCell[]; minHeight?: number; keepTogether?: boolean };
+export type DocxRow = {
+  cells: readonly DocxCell[];
+  minHeight?: number;
+  /**
+   * Moves the row whole to the next page rather than break it. Word cuts a kept row taller than a page at the foot of
+   * the page and drops the rest, so keep together only a row that fits on one page.
+   */
+  keepTogether?: boolean;
+};
 
 /**
  * The widths of the columns as shares of the table, which is `width` CSS px wide, down to the width it has: all of it by

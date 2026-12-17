@@ -73,6 +73,20 @@ describe('paragraph direction', () => {
   });
 });
 
+describe('the bar of a quote', () => {
+  const quoteStyle = async (options: { direction?: 'ltr' | 'rtl' }) => {
+    const doc = await exportDocument([{ id: 'q', type: 'MARKDOWN', data: { markdown: '> quoted' } }], options);
+    return textOf(doc.entries, 'word/styles.xml').match(/<w:style [^>]*w:styleId="Quote"[^]*?<\/w:style>/)?.[0] ?? '';
+  };
+
+  it('stands at the start of its lines, on the right of a right to left page, since Word draws a border on the side it names', async () => {
+    const bar = '<w:pBdr><w:%s w:val="single" w:sz="18" w:space="8" w:color="BFBFBF"/></w:pBdr><w:ind w:left="240"/>';
+    expect(await quoteStyle({ direction: 'rtl' })).toContain(bar.replace('%s', 'right'));
+    expect(await quoteStyle({})).toContain(bar.replace('%s', 'left'));
+    expect(await quoteStyle({ direction: 'ltr' })).toContain(bar.replace('%s', 'left'));
+  });
+});
+
 describe('core alignment on a right to left page', () => {
   const aligned: QuoinBlock[] = [
     { id: 'r', type: 'MARKDOWN', data: { markdown: 'right', align: 'right' } },

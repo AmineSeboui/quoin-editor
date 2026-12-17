@@ -33,6 +33,9 @@ const headings: Style[] = HEADING_SIZES.map((size, at) => ({
 const border = (color: string) => (side: string) =>
   xmlElement(`w:${side}`, { 'w:val': 'single', 'w:sz': 4, 'w:space': 0, 'w:color': color });
 
+// Word reads a right to left paragraph's indent from its start but draws its borders on the side they name.
+const quoteBar = (rtl: boolean) => `<w:pBdr><w:${rtl ? 'right' : 'left'} w:val="single" w:sz="18" w:space="8" w:color="BFBFBF"/></w:pBdr>`;
+
 const styles = (tableBorder: string, rtl: boolean): Style[] => [
   { type: 'paragraph', id: 'Normal', name: 'Normal', pPr: `${rtl ? '<w:bidi/>' : ''}<w:spacing w:after="120" w:line="276" w:lineRule="auto"/>` },
   ...headings,
@@ -41,7 +44,7 @@ const styles = (tableBorder: string, rtl: boolean): Style[] => [
     id: 'Quote',
     name: 'Quote',
     basedOn: 'Normal',
-    pPr: '<w:pBdr><w:left w:val="single" w:sz="18" w:space="8" w:color="BFBFBF"/></w:pBdr><w:ind w:left="240"/>',
+    pPr: `${quoteBar(rtl)}<w:ind w:left="240"/>`,
     rPr: '<w:i/><w:color w:val="595959"/>',
   },
   {

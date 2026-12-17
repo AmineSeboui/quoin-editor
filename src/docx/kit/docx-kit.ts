@@ -1,4 +1,5 @@
 import { parseInline } from '../../engine/markdown/inline/parse-inline';
+import type { Inline } from '../../engine/model/types';
 import type { DocxContext } from '../docx-context';
 import { paragraphXml, type ParagraphProps } from '../paragraph-xml';
 import type { RunProps } from '../run-properties';
@@ -34,15 +35,18 @@ const ownerOf = (ctx: DocxContext): object => ctx.relationships;
 /** The kit a host writer builds the parts of a block with, bound to `ctx`. */
 export function createKit(ctx: DocxContext): DocxKit {
   const owner = ownerOf(ctx);
-  const fixed = (xml: string) => newInline(owner, () => xml);
-  const runs = (markdown: string, style?: DocxRunStyle) => runsXml(parseInline(markdown), ctx, {}, runProps(style));
+  const runs = (inline: Inline, style?: DocxRunStyle) => {
+    const over = runProps(style);
+    return newInline(owner, (scope) => runsXml(inline, ctx, {}, over, scope.direction === 'rtl'));
+  };
   return {
     width: ctx.width,
-    run: (value, style) => fixed(runsXml([{ kind: 'text', text: text(value, 'text'), marks: [] }], ctx, {}, runProps(style))),
-    text: (markdown, style) => fixed(runs(text(markdown, 'markdown'), style)),
+    run: (value, style) => runs([{ kind: 'text', text: text(value, 'text'), marks: [] }], style),
+    text: (markdown, style) => runs(parseInline(text(markdown, 'markdown')), style),
     math(latex) {
       const source = text(latex, 'latex');
-      return fixed(ctx.equation(source, false) ?? runXml(source, { style: CODE_CHAR_STYLE }));
+      const xml = ctx.equation(source, false) ?? runXml(source, { style: CODE_CHAR_STYLE });
+      return newInline(owner, () => xml);
     },
     picture: (picture) => kitPicture(picture, ctx, owner),
     paragraph(inlines, style) {

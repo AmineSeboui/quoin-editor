@@ -3,7 +3,7 @@ import { headingLevel } from '../engine/render/headings';
 import type { DocxContext } from './docx-context';
 import { backgroundHex, textHex } from '../export/palette-hex';
 import { indentOf, paragraphXml, type ParagraphProps } from './paragraph-xml';
-import { runsXml, runXml } from './runs-xml';
+import { runsXml, textRunXml } from './runs-xml';
 import { xmlElement } from './xml';
 
 const CHECKBOX_HANG = 360;
@@ -29,7 +29,7 @@ export function lineXml(block: EngineBlock, ctx: DocxContext, numId?: number): s
     case 'task': {
       const box = attrs.checked === true ? '\u2611 ' : '\u2610 ';
       const hung = { ...props, indent: indentOf(block.indent) + CHECKBOX_HANG, hanging: CHECKBOX_HANG };
-      return paragraphXml(hung, runXml(box) + runs);
+      return paragraphXml(hung, textRunXml(box, ctx) + runs);
     }
     case 'quote':
       return paragraphXml({ ...props, style: 'Quote' }, runs);

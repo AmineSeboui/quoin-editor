@@ -4,7 +4,7 @@ import { tableCells } from '../engine/render/table-cells';
 import { type DocxContext, TWIPS_PER_PIXEL } from './docx-context';
 import { calloutFill } from '../export/callout-fill';
 import { indentOf, paragraphXml } from './paragraph-xml';
-import { runsXml, runXml } from './runs-xml';
+import { runsXml, textRunXml } from './runs-xml';
 import { xmlElement } from './xml';
 
 export const NO_BORDERS = xmlElement(
@@ -54,6 +54,6 @@ export function calloutXml(block: EngineBlock, ctx: DocxContext): string {
   const icon = str(block.attrs.icon);
   const fill = calloutFill(block.attrs.tone);
   const shade = xmlElement('w:shd', { 'w:val': 'clear', 'w:color': 'auto', 'w:fill': fill });
-  const body = paragraphXml({}, (icon === '' ? '' : runXml(`${icon} `)) + runsXml(block.regions.body, ctx));
+  const body = paragraphXml({}, (icon === '' ? '' : textRunXml(`${icon} `, ctx)) + runsXml(block.regions.body, ctx));
   return tableShell({ ctx, cols: 1, indent: block.indent, rows: [xmlElement('w:tr', {}, cellXml(body, shade))] });
 }

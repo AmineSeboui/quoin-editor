@@ -14,8 +14,7 @@ export function kitPicture(picture: DocxPicture, ctx: DocxContext, owner: object
   const alt = typeof picture.alt === 'string' ? picture.alt : '';
   const format = imageFormat(picture.data);
   if (format === null || !KINDS.includes(format.extension)) {
-    const xml = runsXml([{ kind: 'text', text: alt, marks: [] }], ctx);
-    return newInline(owner, () => xml);
+    return newInline(owner, (scope) => runsXml([{ kind: 'text', text: alt, marks: [] }], ctx, {}, {}, scope.direction === 'rtl'));
   }
   const place = ctx.embed({ ...format, data: picture.data });
   return newInline(owner, (scope) => pictureXml(place, size, alt, ctx.drawingId(), scope.width));

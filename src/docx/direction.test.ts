@@ -73,6 +73,41 @@ describe('paragraph direction', () => {
   });
 });
 
+describe('core alignment on a right to left page', () => {
+  const aligned: QuoinBlock[] = [
+    { id: 'r', type: 'MARKDOWN', data: { markdown: 'right', align: 'right' } },
+    { id: 'l', type: 'MARKDOWN', data: { markdown: 'left', align: 'left' } },
+    { id: 'c', type: 'MARKDOWN', data: { markdown: 'center', align: 'center' } },
+    { id: 'j', type: 'MARKDOWN', data: { markdown: 'justify', align: 'justify' } },
+    { id: 'i', type: 'IMAGE', data: { url: 'https://quoin.dev/a.png', alt: 'image right', align: 'right' } },
+    { id: 't', type: 'TABLE', data: { rows: [['cell left', 'cell right']], header: false, align: ['left', 'right'] } },
+    { id: 'g', type: 'COLUMNS', data: {} },
+    { id: 'n', type: 'MARKDOWN', data: { markdown: 'column right', align: 'right' } },
+    { id: 'e', type: 'COLUMNS_END', data: {} },
+  ];
+  const texts = ['right', 'left', 'center', 'justify', 'image right', 'cell left', 'cell right', 'column right'];
+  const alignedDocument = (direction: 'ltr' | 'rtl') =>
+    exportDocument(aligned, { direction, columns: 'side-by-side', fetchAsset: () => Promise.reject(new Error('offline')) });
+
+  it('write the side Word draws, right as left and left as right, at the top, in tables and in columns', async () => {
+    const doc = await alignedDocument('rtl');
+    expect(texts.map((text) => doc.paragraph(text).align)).toEqual(['left', 'right', 'center', 'both', 'left', 'right', 'left', 'left']);
+  });
+
+  it('keep left and right on a left to right page', async () => {
+    const doc = await alignedDocument('ltr');
+    expect(texts.map((text) => doc.paragraph(text).align)).toEqual(['right', 'left', 'center', 'both', 'right', 'left', 'right', 'right']);
+  });
+
+  it('keep left as left in a paragraph that states it runs left to right', () => {
+    const jc = (props: Parameters<typeof paragraphXml>[0]) => paragraphXml(props, '').match(/w:jc w:val="(\w+)"/)?.[1];
+    expect(jc({ align: 'left', inheritsRtl: true })).toBe('right');
+    expect(jc({ align: 'left', direction: 'rtl' })).toBe('right');
+    expect(jc({ align: 'left', direction: 'ltr', inheritsRtl: true })).toBe('left');
+    expect(jc({ align: 'left' })).toBe('left');
+  });
+});
+
 describe('complex script emphasis', () => {
   const emphasised: QuoinBlock[] = [
     { id: 'a', type: 'MARKDOWN', data: { markdown: '**عريض** *مائل* **bold** *italic*' }, indent: 0 },

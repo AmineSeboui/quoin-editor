@@ -39,7 +39,7 @@ export function tableXml(block: EngineBlock, ctx: DocxContext): string {
   const headed = block.attrs.header !== false;
   const rowXml = (cells: (typeof rows)[number], header: boolean) => {
     const base = header ? { bold: true } : {};
-    const written = cells.map((cell, col) => cellXml(paragraphXml({ align: aligns[col] }, runsXml(cell, ctx, base))));
+    const written = cells.map((cell, col) => cellXml(paragraphXml({ align: aligns[col], inheritsRtl: ctx.rtl }, runsXml(cell, ctx, base))));
     return xmlElement('w:tr', {}, (header ? '<w:trPr><w:tblHeader/></w:trPr>' : '') + written.join(''));
   };
   const written = rows.map((cells, row) => rowXml(cells, headed && row === 0));

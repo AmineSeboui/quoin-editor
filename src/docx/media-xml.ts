@@ -20,7 +20,7 @@ export function imageXml(block: EngineBlock, ctx: DocxContext): string {
   const { attrs } = block;
   const alt = str(attrs.alt);
   const place = ctx.picture(pictureUrl(block, ctx.resolveAssetUrl));
-  const props = { indent: indentOf(block.indent), align: attrs.align };
+  const props = { indent: indentOf(block.indent), align: attrs.align, inheritsRtl: ctx.rtl };
   const picture = place ? drawingXml(place, attrs, alt, ctx.drawingId(), ctx.width) : runXml(alt);
   const caption = block.regions.caption ?? [];
   return (

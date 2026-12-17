@@ -11,6 +11,8 @@ export type ParagraphProps = {
   readonly hanging?: number;
   readonly align?: unknown;
   readonly direction?: 'ltr' | 'rtl';
+  /** Whether a paragraph that states no direction runs right to left, as every one of a right to left document does. */
+  readonly inheritsRtl?: boolean;
   readonly keepNext?: boolean;
   /** The space before and after the paragraph, in twips. */
   readonly before?: number;
@@ -21,13 +23,15 @@ export const INDENT_STEP = 720;
 
 const JUSTIFY: Readonly<Record<string, string>> = { left: 'left', center: 'center', right: 'right', justify: 'both' };
 
-// Word reads left and right as the start and end of a right to left paragraph.
+// Word reads left and right as the start and end of a right to left paragraph, so a side of the page is mirrored there.
+const MIRRORED: Readonly<Record<string, string>> = { left: 'right', center: 'center', right: 'left', justify: 'both' };
 const SIDE: Readonly<Record<string, string>> = { start: 'left', end: 'right' };
 
-function justification({ align }: ParagraphProps): string | undefined {
+function justification({ align, direction, inheritsRtl }: ParagraphProps): string | undefined {
   if (align === 'start' || align === 'end') return SIDE[align];
   const named = alignOrUndefined(align);
-  return named === undefined ? undefined : JUSTIFY[named];
+  const rtl = direction === undefined ? inheritsRtl : direction === 'rtl';
+  return named === undefined ? undefined : (rtl ? MIRRORED : JUSTIFY)[named];
 }
 
 const BOTTOM_BORDER = xmlElement(

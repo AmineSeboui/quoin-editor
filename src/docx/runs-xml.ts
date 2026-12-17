@@ -1,6 +1,7 @@
 import type { Inline, InlineNode, Mark } from '../engine/model/types';
 import type { DocxContext } from './docx-context';
 import { isRtlText } from './direction';
+import { colorEquation } from './equation-xml';
 import { propsOf, runPropertiesXml, type RunProps } from './run-properties';
 import { CODE_CHAR_STYLE } from './style-ids';
 import { linkTarget } from '../export/link-target';
@@ -35,7 +36,7 @@ function nodeRun(node: InlineNode, ctx: DocxContext, base: RunProps, over: RunPr
   const props = { ...propsOf(node.marks, base, linked), ...over };
   if (node.kind === 'text') return textRunXml(node.text, ctx, props, rtlParagraph);
   const equation = node.type === 'math' ? ctx.equation(String(node.attrs.latex ?? ''), false) : null;
-  if (equation !== null) return equation;
+  if (equation !== null) return over.color === undefined ? equation : colorEquation(equation, over.color);
   const text = ctx.schema.atoms.get(node.type)?.plainText(node.attrs) ?? '';
   return node.type === 'math' ? runXml(text, { ...props, style: CODE_CHAR_STYLE }) : textRunXml(text, ctx, props, rtlParagraph);
 }

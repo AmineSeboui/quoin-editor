@@ -45,7 +45,7 @@ export interface DocxKit {
   /** The CSS px the block has. */
   readonly width: number;
   paragraph(inlines: readonly DocxInline[], style?: DocxParagraphStyle): DocxPart;
-  /** Inline markdown, its marks and `$…$` formulas, with `style` over every run. */
+  /** Inline markdown, its marks and `$…$` formulas, with `style` over every run and its color over the formulas too. */
   text(markdown: string, style?: DocxRunStyle): DocxInline;
   run(text: string, style?: DocxRunStyle): DocxInline;
   math(latex: string): DocxInline;

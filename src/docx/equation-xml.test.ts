@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it, vi } from 'vitest';
 import type { QuoinBlock } from '../engine/model/quoin-block';
+import type { DocxRunStyle } from './index';
 import { KATEX_FIXTURES } from './omml/katex-fixtures';
 import { exportDocument } from './test-support/word-document';
 
@@ -60,5 +61,39 @@ describe('formulas as Word equations', () => {
     const doc = await exportDocument([math('\\frac{1}{2}')]);
     expect(doc.xml).not.toContain('xmlns:m=');
     expect(doc.run('\\frac{1}{2}').props).toEqual({ rStyle: 'QuoinCodeChar' });
+  });
+});
+
+describe('formulas in the kit text', () => {
+  const kitText = (style?: DocxRunStyle) =>
+    exportDocument([{ id: 'q', type: 'QUIZ', data: {} }], { mathml, blocks: { QUIZ: (_block, docx) => [docx.paragraph([docx.text('a $x^2-4=0$ b', style)])] } });
+
+  it('take the color of the text on every run, after its math properties and before its text', async () => {
+    const doc = await kitText({ color: 'b3261e', bold: true, underline: 'dotted' });
+    const runs = tags(doc.body, 'm:r');
+    expect(runs.length).toBeGreaterThan(1);
+    for (const run of runs) {
+      const kinds = [...run.children].map(({ tagName }) => tagName);
+      expect(kinds.slice(-2)).toEqual(['w:rPr', 'm:t']);
+      expect(kinds.slice(0, -2).every((kind) => kind === 'm:rPr')).toBe(true);
+      expect([...run.children[kinds.length - 2].children].map((prop) => `${prop.tagName} ${prop.getAttribute('w:val')}`)).toEqual(['w:color b3261e']);
+    }
+  });
+
+  it('add the color after the bold of a bold text in a formula', async () => {
+    const bold = () => '<math><mtext mathvariant="bold">cm</mtext></math>';
+    const doc = await exportDocument([{ id: 'q', type: 'QUIZ', data: {} }], {
+      mathml: bold,
+      blocks: { QUIZ: (_block, docx) => [docx.paragraph([docx.text('$x$', { color: 'b3261e' })])] },
+    });
+    const [run] = tags(doc.body, 'm:r');
+    expect([...run.children].map(({ tagName }) => tagName)).toEqual(['m:rPr', 'w:rPr', 'm:t']);
+    expect([...run.children[1].children].map((prop) => `${prop.tagName} ${prop.getAttribute('w:val') ?? ''}`)).toEqual(['w:b ', 'w:color b3261e']);
+  });
+
+  it('write no Word properties in a formula of a text with no color', async () => {
+    const doc = await kitText({ bold: true });
+    expect(tags(doc.body, 'm:r').length).toBeGreaterThan(1);
+    expect(tags(tags(doc.body, 'm:oMath')[0], 'w:rPr')).toHaveLength(0);
   });
 });

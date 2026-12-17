@@ -21,13 +21,17 @@ function styleXml({ type, id, name, basedOn, pPr, rPr, tblPr }: Style): string {
   );
 }
 
-const headings: Style[] = HEADING_SIZES.map((size, at) => ({
+// Word draws right to left text with the complex script properties, so a style's bold and italic need theirs too.
+const bold = (rtl: boolean) => (rtl ? '<w:b/><w:bCs/>' : '<w:b/>');
+const italic = (rtl: boolean) => (rtl ? '<w:i/><w:iCs/>' : '<w:i/>');
+
+const headings = (rtl: boolean): Style[] => HEADING_SIZES.map((size, at) => ({
   type: 'paragraph',
   id: `Heading${at + 1}`,
   name: `heading ${at + 1}`,
   basedOn: 'Normal',
   pPr: `<w:keepNext/><w:spacing w:before="${at < 2 ? 360 : 240}" w:after="120"/><w:outlineLvl w:val="${at}"/>`,
-  rPr: `<w:b/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`,
+  rPr: `${bold(rtl)}<w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`,
 }));
 
 const border = (color: string) => (side: string) =>
@@ -38,14 +42,14 @@ const quoteBar = (rtl: boolean) => `<w:pBdr><w:${rtl ? 'right' : 'left'} w:val="
 
 const styles = (tableBorder: string, rtl: boolean): Style[] => [
   { type: 'paragraph', id: 'Normal', name: 'Normal', pPr: `${rtl ? '<w:bidi/>' : ''}<w:spacing w:after="120" w:line="276" w:lineRule="auto"/>` },
-  ...headings,
+  ...headings(rtl),
   {
     type: 'paragraph',
     id: 'Quote',
     name: 'Quote',
     basedOn: 'Normal',
     pPr: `${quoteBar(rtl)}<w:ind w:left="240"/>`,
-    rPr: '<w:i/><w:color w:val="595959"/>',
+    rPr: `${italic(rtl)}<w:color w:val="595959"/>`,
   },
   {
     type: 'paragraph',
@@ -60,7 +64,7 @@ const styles = (tableBorder: string, rtl: boolean): Style[] => [
     id: 'Caption',
     name: 'caption',
     basedOn: 'Normal',
-    rPr: '<w:i/><w:color w:val="595959"/><w:sz w:val="18"/>',
+    rPr: `${italic(rtl)}<w:color w:val="595959"/><w:sz w:val="18"/>`,
   },
   {
     type: 'character',

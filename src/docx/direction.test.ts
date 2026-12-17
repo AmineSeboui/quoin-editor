@@ -4,6 +4,7 @@ import { textOf } from './test-support/unzip';
 import { exportDocument } from './test-support/word-document';
 import { isRtlText, langAttributes } from './direction';
 import { paragraphXml } from './paragraph-xml';
+import { stylesXml } from './styles-xml';
 
 describe('isRtlText', () => {
   it('reads Arabic and Hebrew as right to left and formulas and Latin text as left to right', () => {
@@ -135,5 +136,17 @@ describe('complex script emphasis', () => {
     expect(doc.run('italic').props).not.toHaveProperty('iCs');
     expect(doc.xml).toContain('<w:b/><w:bCs/>');
     expect(doc.xml).toContain('<w:i/><w:iCs/>');
+  });
+
+  it('reach the bold of headings and the italic of quotes and captions in a right to left document', () => {
+    const rPr = (rtl: boolean, id: string) => stylesXml({}, rtl).match(new RegExp(`w:styleId="${id}"[^]*?<w:rPr>(.*?)</w:rPr>`))?.[1];
+    for (const level of [1, 2, 3, 4, 5, 6]) {
+      expect(rPr(true, `Heading${level}`)).toMatch(/^<w:b\/><w:bCs\/><w:sz /);
+      expect(rPr(false, `Heading${level}`)).toMatch(/^<w:b\/><w:sz /);
+    }
+    expect(rPr(true, 'Quote')).toBe('<w:i/><w:iCs/><w:color w:val="595959"/>');
+    expect(rPr(true, 'Caption')).toBe('<w:i/><w:iCs/><w:color w:val="595959"/><w:sz w:val="18"/>');
+    expect(rPr(false, 'Quote')).toBe('<w:i/><w:color w:val="595959"/>');
+    expect(rPr(false, 'Caption')).toBe('<w:i/><w:color w:val="595959"/><w:sz w:val="18"/>');
   });
 });

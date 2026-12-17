@@ -44,6 +44,13 @@ describe('columns side by side', () => {
     expect(table.nextElementSibling).toBe(doc.paragraph('After').element);
   });
 
+  it('keep a group on one page, as a printed sheet moves it whole', async () => {
+    const doc = await exportDocument(blocks, { columns: 'side-by-side', blocks: quiz });
+    const rows = tags(doc.body, 'w:tr');
+    expect(rows).toHaveLength(1);
+    expect(kids(rows[0].getElementsByTagName('w:trPr')[0])).toEqual(['w:cantSplit']);
+  });
+
   it('size the tables and pictures of a column to the width of its cell', async () => {
     const png = () => Promise.resolve(Uint8Array.from(Buffer.from(FIXTURE_PNG.base64, 'base64')));
     const doc = await exportDocument(

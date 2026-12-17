@@ -13,11 +13,11 @@ function groupXml({ columns, widths }: ColumnGroup, blocks: readonly EngineBlock
   const cells = columns.map(([from, to]) => ({
     parts: [newPart(owner, ({ width }) => flow(blocks.slice(from, to), { ...ctx, width }))],
   }));
-  const [write] = partWrites([kitTable([{ cells }], { widths }, ctx, owner)], owner);
+  const [write] = partWrites([kitTable([{ cells, keepTogether: true }], { widths }, ctx, owner)], owner);
   return write(blockScope(ctx));
 }
 
-/** The blocks, each group of columns as a table of one row whose cells hold the blocks of each column at its width. */
+/** The blocks, each group of columns as a table of one row kept on one page, a cell per column at its width. */
 export function columnsXml(blocks: readonly EngineBlock[], ctx: DocxContext, flow: FlowXml): string {
   let xml = '';
   let at = 0;

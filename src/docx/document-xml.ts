@@ -1,7 +1,6 @@
 import type { Entry, Group } from '../engine/render/block-groups';
 import { blockXml } from './block-xml';
 import type { DocxContext } from './docx-context';
-import { PAGE_TEXT_WIDTH } from './drawing-xml';
 import { XML_DECLARATION, xmlElement } from './xml';
 
 const NAMESPACES = {
@@ -10,21 +9,21 @@ const NAMESPACES = {
   'xmlns:wp': 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
 };
 
-const MARGIN = 1440;
-const SECTION = xmlElement(
-  'w:sectPr',
-  {},
-  xmlElement('w:pgSz', { 'w:w': PAGE_TEXT_WIDTH + 2 * MARGIN, 'w:h': 16838 }) +
-    xmlElement('w:pgMar', {
-      'w:top': MARGIN,
-      'w:right': MARGIN,
-      'w:bottom': MARGIN,
-      'w:left': MARGIN,
-      'w:header': 708,
-      'w:footer': 708,
-      'w:gutter': 0,
-    }),
-);
+const sectionXml = ({ page }: DocxContext) =>
+  xmlElement(
+    'w:sectPr',
+    {},
+    xmlElement('w:pgSz', { 'w:w': page.width, 'w:h': page.height }) +
+      xmlElement('w:pgMar', {
+        'w:top': page.margins.top,
+        'w:right': page.margins.right,
+        'w:bottom': page.margins.bottom,
+        'w:left': page.margins.left,
+        'w:header': 708,
+        'w:footer': 708,
+        'w:gutter': 0,
+      }),
+  );
 
 const LEVELS = 9;
 
@@ -53,5 +52,5 @@ const separateTables = (body: string) =>
 /** The main part of a Word document: the body of grouped blocks, then the page set up. */
 export function documentXml(groups: readonly Group[], ctx: DocxContext): string {
   const body = separateTables(groupsXml(groups, ctx)) || '<w:p/>';
-  return XML_DECLARATION + xmlElement('w:document', NAMESPACES, xmlElement('w:body', {}, body + SECTION));
+  return XML_DECLARATION + xmlElement('w:document', NAMESPACES, xmlElement('w:body', {}, body + sectionXml(ctx)));
 }

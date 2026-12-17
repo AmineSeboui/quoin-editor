@@ -1,6 +1,7 @@
 import type { Heading } from '../engine/render/headings';
 import type { Schema } from '../engine/schema/types';
 import type { LoadedImage } from '../export/images';
+import type { PageSetup } from './page-setup';
 
 export type Relationship = { readonly id: string; readonly kind: 'hyperlink' | 'image'; readonly target: string };
 
@@ -15,6 +16,9 @@ export type DocxContext = {
   readonly schema: Schema;
   readonly resolveAssetUrl: (storageKey: string) => string | null;
   readonly baseUrl?: string;
+  readonly page: PageSetup;
+  /** The CSS pixels available to the block being written. */
+  readonly width: number;
   readonly headings: readonly Heading[];
   readonly bookmarks: ReadonlyMap<string, string>;
   readonly relationships: Relationship[];
@@ -26,15 +30,17 @@ export type DocxContext = {
   drawingId(): number;
 };
 
+const TWIPS_PER_PIXEL = 15;
+
 // The styles and numbering parts take the first two relationship ids.
 const FIRST_RELATIONSHIP = 3;
 
-export type ContextInput = Pick<DocxContext, 'schema' | 'resolveAssetUrl' | 'baseUrl' | 'headings'> & {
+export type ContextInput = Pick<DocxContext, 'schema' | 'resolveAssetUrl' | 'baseUrl' | 'headings' | 'page'> & {
   readonly images: ReadonlyMap<string, LoadedImage | null>;
 };
 
 // Bookmark names starting with an underscore are hidden in Word's bookmark list.
-export function createContext({ schema, resolveAssetUrl, baseUrl, headings, images }: ContextInput): DocxContext {
+export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page, images }: ContextInput): DocxContext {
   const bookmarks = new Map(headings.map(({ blockId }, at) => [blockId, `_q${at + 1}`]));
   const relationships: Relationship[] = [];
   const lists: ListNumbering[] = [];
@@ -56,6 +62,8 @@ export function createContext({ schema, resolveAssetUrl, baseUrl, headings, imag
     schema,
     resolveAssetUrl,
     baseUrl,
+    page,
+    width: page.textWidth / TWIPS_PER_PIXEL,
     headings,
     bookmarks,
     relationships,

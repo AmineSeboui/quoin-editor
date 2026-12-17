@@ -4,9 +4,6 @@ import type { PlacedImage } from './docx-context';
 import { xmlElement } from './xml';
 
 const EMU_PER_PIXEL = 9525;
-const EMU_PER_TWIP = 635;
-export const PAGE_TEXT_WIDTH = 9026;
-const PAGE_WIDTH_EMU = PAGE_TEXT_WIDTH * EMU_PER_TWIP;
 const DEFAULT_SIZE = { width: 480, height: 360 };
 
 const PICTURE = 'http://schemas.openxmlformats.org/drawingml/2006/picture';
@@ -20,18 +17,19 @@ function pixelSize({ image }: PlacedImage, attrs: BlockAttrs) {
 }
 
 // A width percent sizes the picture to that share of the text width; otherwise it keeps its own size, down to fit.
-function extent(place: PlacedImage, attrs: BlockAttrs): { cx: number; cy: number } {
+function extent(place: PlacedImage, attrs: BlockAttrs, widthPx: number): { cx: number; cy: number } {
   const { width, height } = pixelSize(place, attrs);
+  const available = widthPx * EMU_PER_PIXEL;
   const percent = optionalNumber(attrs.widthPercent);
   const own = width * EMU_PER_PIXEL;
-  const share = percent && percent > 0 && percent <= 100 ? (PAGE_WIDTH_EMU * percent) / 100 : undefined;
-  const cx = Math.round(share ?? Math.min(own, PAGE_WIDTH_EMU));
+  const share = percent && percent > 0 && percent <= 100 ? (available * percent) / 100 : undefined;
+  const cx = Math.round(share ?? Math.min(own, available));
   return { cx, cy: Math.round((cx * height) / width) };
 }
 
 /** A run drawing a picture inline, described by its alt text. */
-export function drawingXml(place: PlacedImage, attrs: BlockAttrs, alt: string, id: number): string {
-  const { cx, cy } = extent(place, attrs);
+export function drawingXml(place: PlacedImage, attrs: BlockAttrs, alt: string, id: number, widthPx: number): string {
+  const { cx, cy } = extent(place, attrs, widthPx);
   const size = { cx, cy };
   const picture = xmlElement(
     'pic:pic',

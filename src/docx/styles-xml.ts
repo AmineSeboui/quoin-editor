@@ -1,3 +1,4 @@
+import type { DocxStyle } from './docx-options';
 import { CODE_CHAR_STYLE, CODE_STYLE } from './style-ids';
 import { XML_DECLARATION, xmlElement } from './xml';
 
@@ -28,9 +29,10 @@ const headings: Style[] = HEADING_SIZES.map((size, at) => ({
   rPr: `<w:b/><w:sz w:val="${size}"/><w:szCs w:val="${size}"/>`,
 }));
 
-const border = (side: string) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="BFBFBF"/>`;
+const border = (color: string) => (side: string) =>
+  xmlElement(`w:${side}`, { 'w:val': 'single', 'w:sz': 4, 'w:space': 0, 'w:color': color });
 
-const STYLES: Style[] = [
+const styles = (tableBorder: string): Style[] => [
   { type: 'paragraph', id: 'Normal', name: 'Normal', pPr: '<w:spacing w:after="120" w:line="276" w:lineRule="auto"/>' },
   ...headings,
   {
@@ -67,19 +69,24 @@ const STYLES: Style[] = [
     type: 'table',
     id: 'TableGrid',
     name: 'Table Grid',
-    tblPr: `<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(border).join('')}</w:tblBorders>`,
+    tblPr: `<w:tblBorders>${['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map(border(tableBorder)).join('')}</w:tblBorders>`,
   },
 ];
 
-const DEFAULTS =
-  '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Calibri" w:cs="Calibri"/>' +
-  '<w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults>';
+const halfPoints = (points: number) => Math.round(points * 2);
+
+const defaults = ({ font = 'Calibri', complexFont = 'Calibri', size = 11, complexSize = 11 }: DocxStyle) =>
+  '<w:docDefaults><w:rPrDefault><w:rPr>' +
+  xmlElement('w:rFonts', { 'w:ascii': font, 'w:hAnsi': font, 'w:eastAsia': font, 'w:cs': complexFont }) +
+  xmlElement('w:sz', { 'w:val': halfPoints(size) }) +
+  xmlElement('w:szCs', { 'w:val': halfPoints(complexSize) }) +
+  '<w:lang w:val="en-US"/></w:rPr></w:rPrDefault><w:pPrDefault/></w:docDefaults>';
 
 /** The styles part: the paragraph, character and table styles the body names. */
-export const stylesXml = (): string =>
+export const stylesXml = (style: DocxStyle = {}): string =>
   XML_DECLARATION +
   xmlElement(
     'w:styles',
     { 'xmlns:w': 'http://schemas.openxmlformats.org/wordprocessingml/2006/main' },
-    DEFAULTS + STYLES.map(styleXml).join(''),
+    defaults(style) + styles(style.tableBorder ?? 'BFBFBF').map(styleXml).join(''),
   );

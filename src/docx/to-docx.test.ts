@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import type { QuoinBlock } from '../engine/model/quoin-block';
 import { FIXTURE_PNG } from '../../e2e/app/fixture-png';
 import { everyBlockDocument } from '../view-static/test-support/every-block-document';
 import { textOf } from './test-support/unzip';
@@ -77,5 +78,33 @@ describe('toDocx', () => {
     const first = await exportDocument(everyBlockDocument, options);
     const second = await exportDocument(everyBlockDocument, options);
     expect(new Uint8Array(await first.blob.arrayBuffer())).toEqual(new Uint8Array(await second.blob.arrayBuffer()));
+  });
+
+  it('writes with no options what 2.7.1 wrote for the same blocks', async () => {
+    const { entries } = await exportDocument(everyBlockDocument, options);
+    for (const part of ['word/document.xml', 'word/styles.xml', 'word/numbering.xml']) {
+      expect(textOf(entries, part)).toMatchSnapshot(part);
+    }
+  });
+
+  it('writes the margins of the page option and sizes tables to the text between them', async () => {
+    const page = { margins: { top: 14, right: 14, bottom: 12, left: 14 } };
+    const table: QuoinBlock = { id: 't', type: 'TABLE', data: { rows: [['a']], header: false } };
+    const { xml } = await exportDocument([table], { page });
+    expect(xml).toMatch(/<w:pgMar [^>]*w:top="794"/);
+    expect(xml).toMatch(/<w:pgMar [^>]*w:bottom="680"/);
+    expect(xml).toContain('<w:tblW w:w="10318" w:type="dxa"/>');
+  });
+
+  it('writes the fonts, sizes and table border color of the style option', async () => {
+    const style = { font: 'Times New Roman', complexFont: 'Traditional Arabic', size: 11, complexSize: 14, tableBorder: '111111' };
+    const { entries } = await exportDocument([], { style });
+    const styles = textOf(entries, 'word/styles.xml');
+    expect(styles).toContain('w:ascii="Times New Roman"');
+    expect(styles).toContain('w:cs="Traditional Arabic"');
+    expect(styles).toContain('<w:sz w:val="22"/>');
+    expect(styles).toContain('<w:szCs w:val="28"/>');
+    expect(styles).toContain('w:color="111111"');
+    expect(styles).not.toContain('BFBFBF"/></w:top>');
   });
 });

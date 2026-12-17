@@ -2,7 +2,6 @@ import { str } from '../engine/blocks/data-fields';
 import type { EngineBlock } from '../engine/model/types';
 import { tableCells } from '../engine/render/table-cells';
 import type { DocxContext } from './docx-context';
-import { PAGE_TEXT_WIDTH } from './drawing-xml';
 import { calloutFill } from '../export/callout-fill';
 import { indentOf, paragraphXml } from './paragraph-xml';
 import { runsXml, runXml } from './runs-xml';
@@ -14,10 +13,10 @@ const NO_BORDERS = xmlElement(
   ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((side) => xmlElement(`w:${side}`, { 'w:val': 'nil' })).join(''),
 );
 
-type Shell = { readonly cols: number; readonly indent: number; readonly style?: string; readonly rows: readonly string[] };
+type Shell = { readonly ctx: DocxContext; readonly cols: number; readonly indent: number; readonly style?: string; readonly rows: readonly string[] };
 
-function tableShell({ cols, indent, style, rows }: Shell): string {
-  const width = Math.floor((PAGE_TEXT_WIDTH - indentOf(indent)) / cols);
+function tableShell({ ctx, cols, indent, style, rows }: Shell): string {
+  const width = Math.floor((ctx.page.textWidth - indentOf(indent)) / cols);
   const props =
     (style ? xmlElement('w:tblStyle', { 'w:val': style }) : '') +
     xmlElement('w:tblW', { 'w:w': width * cols, 'w:type': 'dxa' }) +
@@ -43,7 +42,7 @@ export function tableXml(block: EngineBlock, ctx: DocxContext): string {
     return xmlElement('w:tr', {}, (header ? '<w:trPr><w:tblHeader/></w:trPr>' : '') + written.join(''));
   };
   const written = rows.map((cells, row) => rowXml(cells, headed && row === 0));
-  return tableShell({ cols, indent: block.indent, style: 'TableGrid', rows: written });
+  return tableShell({ ctx, cols, indent: block.indent, style: 'TableGrid', rows: written });
 }
 
 /** A callout as one shaded cell holding its icon and body. */
@@ -52,5 +51,5 @@ export function calloutXml(block: EngineBlock, ctx: DocxContext): string {
   const fill = calloutFill(block.attrs.tone);
   const shade = xmlElement('w:shd', { 'w:val': 'clear', 'w:color': 'auto', 'w:fill': fill });
   const body = paragraphXml({}, (icon === '' ? '' : runXml(`${icon} `)) + runsXml(block.regions.body, ctx));
-  return tableShell({ cols: 1, indent: block.indent, rows: [xmlElement('w:tr', {}, cellXml(body, shade))] });
+  return tableShell({ ctx, cols: 1, indent: block.indent, rows: [xmlElement('w:tr', {}, cellXml(body, shade))] });
 }

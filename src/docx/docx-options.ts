@@ -1,0 +1,43 @@
+import type { Schema } from '../engine/schema/types';
+import type { FetchAsset } from '../export/fetch-asset';
+
+export type DocxMargins = { top: number; right: number; bottom: number; left: number };
+
+export type DocxStyle = {
+  /** The font of Latin text, Calibri by default. */
+  font?: string;
+  /** The font of complex scripts such as Arabic, Calibri by default. */
+  complexFont?: string;
+  /** The size of Latin text in points, 11 by default. */
+  size?: number;
+  /** The size of complex scripts in points, 11 by default. */
+  complexSize?: number;
+  /** The color of table borders as hex digits with no `#`, BFBFBF by default. */
+  tableBorder?: string;
+};
+
+export type DocxOptions = {
+  /** The page margins in millimetres, 25.4 (one inch) on every side by default. */
+  page?: { margins?: DocxMargins };
+  style?: DocxStyle;
+  schema?: Schema;
+  /** The address of a stored picture or file. One that is no http, https, blob, data or relative address is left out. */
+  resolveAssetUrl?: (storageKey: string) => string;
+  /** Reads a picture at its resolved address, the global `fetch` by default. A picture that fails is replaced by its alt text. */
+  fetchAsset?: FetchAsset;
+  /**
+   * The absolute http or https address of the page the document comes from, such as `location.href`. A link or a file
+   * whose address is a relative path is linked to that address read against it; without it, it is written as its text,
+   * since Word would read it against the file's own folder. A network path or a fragment such as `#top` stays text.
+   */
+  baseUrl?: string;
+  /** The title written into the document's properties. */
+  title?: string;
+  /**
+   * How long to wait for one picture, in milliseconds, before writing its alt text instead: 10,000 by default. A value
+   * over 2,147,483,647 (about 24.8 days), `Infinity`, a negative number or NaN waits that longest time.
+   */
+  imageTimeout?: number;
+  /** How many pictures to fetch at a time, 4 by default. */
+  imageConcurrency?: number;
+};

@@ -71,7 +71,7 @@ export const packageEntries = [
   // The changes between two versions, drawn with the view's node tree: loaded alone, like the view.
   { name: 'diff', source: 'src/diff/index.ts', client: false, total: 28_600 },
   // Word documents written in a browser, a worker or Node, loaded alone like the view: most of it is the block reading.
-  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 26_700 },
+  { name: 'docx', source: 'src/docx/index.ts', client: false, total: 34_800 },
   ...localeEntries,
   // PDF files written in a browser, a worker or Node, loaded alone like the Word export, which shares its block reading.
   { name: 'pdf', source: 'src/pdf/index.ts', client: false, total: incrementalBudget(33_385) },

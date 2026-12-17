@@ -1,8 +1,11 @@
+import type { QuoinBlock } from '../engine/model/quoin-block';
+import type { EngineBlock } from '../engine/model/types';
 import type { Heading } from '../engine/render/headings';
 import type { Schema } from '../engine/schema/types';
 import type { DocxOptions } from './docx-options';
 import type { LoadedImage } from '../export/images';
 import { equationOf } from './equation-xml';
+import type { DocxBlockWriter } from './kit/kit-types';
 import type { PageSetup } from './page-setup';
 
 export type Relationship = { readonly id: string; readonly kind: 'hyperlink' | 'image'; readonly target: string };
@@ -12,6 +15,9 @@ export type ListNumbering = { readonly numId: number; readonly ordered: boolean;
 export type Media = { readonly path: string; readonly data: Uint8Array; readonly extension: string; readonly type: string };
 
 export type PlacedImage = { readonly rId: string; readonly image: LoadedImage; readonly name: string };
+
+/** A block of one of the host's own types, as the host gave it, and the writer the host gave for its type. */
+export type HostBlock = { readonly block: QuoinBlock; readonly writer: DocxBlockWriter };
 
 /** What the parts of a Word document share while its body is written: relationships, lists, pictures and bookmarks. */
 export type DocxContext = {
@@ -30,6 +36,9 @@ export type DocxContext = {
   link(target: string): string;
   list(ordered: boolean, level: number, start: number): number;
   picture(url: string | null): PlacedImage | null;
+  /** A picture the host gave as bytes, stored once however often it is placed. */
+  embed(image: LoadedImage): PlacedImage;
+  host(block: EngineBlock): HostBlock | null;
   drawingId(): number;
   /** Whether the host gave MathML, so the document declares the math namespace. */
   readonly equations: boolean;
@@ -37,23 +46,27 @@ export type DocxContext = {
   equation(latex: string, display: boolean): string | null;
 };
 
-const TWIPS_PER_PIXEL = 15;
+export const TWIPS_PER_PIXEL = 15;
 
 // The styles and numbering parts take the first two relationship ids.
 const FIRST_RELATIONSHIP = 3;
 
 export type ContextInput = Pick<DocxContext, 'schema' | 'resolveAssetUrl' | 'baseUrl' | 'headings' | 'page'> & { readonly rtl?: boolean; readonly mathml?: DocxOptions['mathml'] } & {
   readonly images: ReadonlyMap<string, LoadedImage | null>;
+  readonly host?: DocxContext['host'];
 };
 
+const NO_HOST = () => null;
+
 // Bookmark names starting with an underscore are hidden in Word's bookmark list.
-export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page, rtl = false, mathml, images }: ContextInput): DocxContext {
+export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page, rtl = false, mathml, images, host = NO_HOST }: ContextInput): DocxContext {
   const bookmarks = new Map(headings.map(({ blockId }, at) => [blockId, `_q${at + 1}`]));
   const relationships: Relationship[] = [];
   const lists: ListNumbering[] = [];
   const media: Media[] = [];
   const related = new Map<string, string>();
   const placed = new Map<string, PlacedImage>();
+  const embedded = new Map<Uint8Array, PlacedImage>();
   const equations = new Map<string, string | null>();
   let drawings = 0;
   const relate = (kind: Relationship['kind'], target: string) => {
@@ -65,6 +78,11 @@ export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page
       relationships.push({ id, kind, target });
     }
     return id;
+  };
+  const place = (image: LoadedImage): PlacedImage => {
+    const name = `image${media.length + 1}.${image.extension}`;
+    media.push({ path: `word/media/${name}`, data: image.data, extension: image.extension, type: image.type });
+    return { rId: relate('image', `media/${name}`), image, name };
   };
   return {
     schema,
@@ -87,15 +105,16 @@ export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page
     picture(url) {
       const image = url === null ? null : images.get(url);
       if (!url || !image) return null;
-      let place = placed.get(url);
-      if (!place) {
-        const name = `image${media.length + 1}.${image.extension}`;
-        media.push({ path: `word/media/${name}`, data: image.data, extension: image.extension, type: image.type });
-        place = { rId: relate('image', `media/${name}`), image, name };
-        placed.set(url, place);
-      }
-      return place;
+      const known = placed.get(url) ?? place(image);
+      placed.set(url, known);
+      return known;
     },
+    embed(image) {
+      const known = embedded.get(image.data) ?? place(image);
+      embedded.set(image.data, known);
+      return known;
+    },
+    host,
     drawingId: () => ++drawings,
     equations: mathml !== undefined,
     equation(latex, display) {

@@ -24,8 +24,8 @@ function linkOf(marks: readonly Mark[], baseUrl: string | undefined): string | n
 const directed = (props: RunProps, text: string, ctx: DocxContext): RunProps =>
   ctx.rtl && isRtlText(text) ? { ...props, rtl: true } : props;
 
-function nodeRun(node: InlineNode, ctx: DocxContext, base: RunProps, linked: boolean): string {
-  const props = propsOf(node.marks, base, linked);
+function nodeRun(node: InlineNode, ctx: DocxContext, base: RunProps, over: RunProps, linked: boolean): string {
+  const props = { ...propsOf(node.marks, base, linked), ...over };
   if (node.kind === 'text') return runXml(node.text, directed(props, node.text, ctx));
   const equation = node.type === 'math' ? ctx.equation(String(node.attrs.latex ?? ''), false) : null;
   if (equation !== null) return equation;
@@ -33,8 +33,8 @@ function nodeRun(node: InlineNode, ctx: DocxContext, base: RunProps, linked: boo
   return runXml(text, node.type === 'math' ? { ...props, style: CODE_CHAR_STYLE } : directed(props, text, ctx));
 }
 
-/** The runs of an inline region, those under one safe link gathered in a hyperlink to it. */
-export function runsXml(inline: Inline | undefined, ctx: DocxContext, base: RunProps = {}): string {
+/** The runs of an inline region, those under one safe link gathered in a hyperlink to it; `over` wins over the marks. */
+export function runsXml(inline: Inline | undefined, ctx: DocxContext, base: RunProps = {}, over: RunProps = {}): string {
   let out = '';
   let open: string | null = null;
   let runs = '';
@@ -48,7 +48,7 @@ export function runsXml(inline: Inline | undefined, ctx: DocxContext, base: RunP
       flush();
       open = href;
     }
-    runs += nodeRun(node, ctx, base, href !== null);
+    runs += nodeRun(node, ctx, base, over, href !== null);
   }
   flush();
   return out;

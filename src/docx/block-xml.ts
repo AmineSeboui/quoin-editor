@@ -2,6 +2,7 @@ import { str } from '../engine/blocks/data-fields';
 import type { EngineBlock } from '../engine/model/types';
 import { blockPlainText } from '../engine/render/block-plain-text';
 import type { DocxContext } from './docx-context';
+import { hostXml } from './host-blocks';
 import { lineXml } from './line-xml';
 import { fileXml, imageXml, webLinkXml } from './media-xml';
 import { indentOf, paragraphXml } from './paragraph-xml';
@@ -53,6 +54,6 @@ export function blockXml(block: EngineBlock, ctx: DocxContext, numId?: number): 
     case 'PAGE_BREAK':
       return '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
     default:
-      return unknownXml(block, ctx);
+      return hostXml(block, ctx) ?? unknownXml(block, ctx);
   }
 }

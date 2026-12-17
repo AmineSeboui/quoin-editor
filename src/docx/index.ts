@@ -10,6 +10,7 @@ import { createSchema } from '../engine/schema/create-schema';
 import { pictureUrl } from '../export/asset-source';
 import { createContext } from './docx-context';
 import type { DocxOptions } from './docx-options';
+import { hostBlocks } from './host-blocks';
 import { pageSetup } from './page-setup';
 import { documentXml } from './document-xml';
 import { loadImages } from '../export/images';
@@ -21,6 +22,19 @@ import { zipArchive } from './zip';
 
 export type { FetchAsset } from '../export/fetch-asset';
 export type { DocxMargins, DocxOptions, DocxStyle } from './docx-options';
+export type {
+  DocxBlockWriter,
+  DocxBorder,
+  DocxCell,
+  DocxInline,
+  DocxKit,
+  DocxParagraphStyle,
+  DocxPart,
+  DocxPicture,
+  DocxRow,
+  DocxRunStyle,
+  DocxTableStyle,
+} from './kit/kit-types';
 
 const WORD_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const IMAGE_TIMEOUT = 10_000;
@@ -43,7 +57,7 @@ export async function toDocx(blocks: readonly QuoinBlock[], options: DocxOptions
     },
   );
   const page = pageSetup(options);
-  const ctx = createContext({ schema, page, rtl: options.direction === 'rtl', mathml: options.mathml, resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images });
+  const ctx = createContext({ schema, page, rtl: options.direction === 'rtl', mathml: options.mathml, resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images, host: hostBlocks(blocks, options.blocks) });
   const mainPart = documentXml(groupBlocks(engine), ctx);
   const archive = await zipArchive([
     { path: '[Content_Types].xml', data: encode(contentTypesXml(ctx.media)) },

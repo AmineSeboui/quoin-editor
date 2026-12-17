@@ -16,21 +16,20 @@ function pixelSize({ image }: PlacedImage, attrs: BlockAttrs) {
   return width && height && width > 0 && height > 0 ? { width, height } : DEFAULT_SIZE;
 }
 
+export type PictureSize = { readonly width: number; readonly height: number; readonly percent?: number };
+
 // A width percent sizes the picture to that share of the text width; otherwise it keeps its own size, down to fit.
-function extent(place: PlacedImage, attrs: BlockAttrs, widthPx: number): { cx: number; cy: number } {
-  const { width, height } = pixelSize(place, attrs);
+function extent({ width, height, percent }: PictureSize, widthPx: number): { cx: number; cy: number } {
   const available = widthPx * EMU_PER_PIXEL;
-  const percent = optionalNumber(attrs.widthPercent);
   const own = width * EMU_PER_PIXEL;
   const share = percent && percent > 0 && percent <= 100 ? (available * percent) / 100 : undefined;
   const cx = Math.round(share ?? Math.min(own, available));
   return { cx, cy: Math.round((cx * height) / width) };
 }
 
-/** A run drawing a picture inline, described by its alt text. */
-export function drawingXml(place: PlacedImage, attrs: BlockAttrs, alt: string, id: number, widthPx: number): string {
-  const { cx, cy } = extent(place, attrs, widthPx);
-  const size = { cx, cy };
+/** A run drawing a picture inline at `size` in px, down to `widthPx`, described by its alt text. */
+export function pictureXml(place: PlacedImage, size: PictureSize, alt: string, id: number, widthPx: number): string {
+  const box = extent(size, widthPx);
   const picture = xmlElement(
     'pic:pic',
     { 'xmlns:pic': PICTURE },
@@ -39,16 +38,20 @@ export function drawingXml(place: PlacedImage, attrs: BlockAttrs, alt: string, i
       xmlElement(
         'pic:spPr',
         {},
-        xmlElement('a:xfrm', {}, xmlElement('a:off', { x: 0, y: 0 }) + xmlElement('a:ext', size)) +
+        xmlElement('a:xfrm', {}, xmlElement('a:off', { x: 0, y: 0 }) + xmlElement('a:ext', box)) +
           '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>',
       ),
   );
   const inline = xmlElement(
     'wp:inline',
     { distT: 0, distB: 0, distL: 0, distR: 0 },
-    xmlElement('wp:extent', size) +
+    xmlElement('wp:extent', box) +
       xmlElement('wp:docPr', { id, name: `Picture ${id}`, descr: alt || undefined }) +
       xmlElement('a:graphic', { 'xmlns:a': DRAWING }, xmlElement('a:graphicData', { uri: PICTURE }, picture)),
   );
   return xmlElement('w:r', {}, xmlElement('w:drawing', {}, inline));
 }
+
+/** A run drawing the picture of an image block inline, described by its alt text. */
+export const drawingXml = (place: PlacedImage, attrs: BlockAttrs, alt: string, id: number, widthPx: number): string =>
+  pictureXml(place, { ...pixelSize(place, attrs), percent: optionalNumber(attrs.widthPercent) }, alt, id, widthPx);

@@ -1,5 +1,6 @@
 import type { Schema } from '../engine/schema/types';
 import type { FetchAsset } from '../export/fetch-asset';
+import type { DocxBlockWriter } from './kit/kit-types';
 
 export type DocxMargins = { top: number; right: number; bottom: number; left: number };
 
@@ -25,6 +26,12 @@ export type DocxOptions = {
   /** The proofing language as a tag such as `ar-TN`, English (United States) by default. */
   lang?: string;
   schema?: Schema;
+  /**
+   * A writer for each of the host's own block types, by type, which builds the block's paragraphs and tables with the
+   * kit. A writer for a type Quoin writes itself is never called. A block whose writer throws, or whose id the blocks
+   * repeat, is written as its type and plain text.
+   */
+  blocks?: Readonly<Record<string, DocxBlockWriter>>;
   /**
    * The MathML of a LaTeX formula, `display` being true for a block formula. When given, a formula is written as a Word
    * equation; one it throws on, returns nothing readable for, or returns empty for is written as its LaTeX in code style.

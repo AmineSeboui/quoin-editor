@@ -11,6 +11,10 @@ export type ParagraphProps = {
   readonly hanging?: number;
   readonly align?: unknown;
   readonly direction?: 'ltr' | 'rtl';
+  readonly keepNext?: boolean;
+  /** The space before and after the paragraph, in twips. */
+  readonly before?: number;
+  readonly after?: number;
 };
 
 export const INDENT_STEP = 720;
@@ -41,12 +45,15 @@ function numberingXml({ numId, level }: ParagraphProps): string {
 function paragraphPropsXml(props: ParagraphProps): string {
   const align = justification(props);
   const indented = (props.indent ?? 0) > 0 || props.hanging !== undefined;
+  const spaced = props.before !== undefined || props.after !== undefined;
   const inner = [
     props.style === undefined ? '' : xmlElement('w:pStyle', { 'w:val': props.style }),
+    props.keepNext ? xmlElement('w:keepNext') : '',
     numberingXml(props),
     props.border ? BOTTOM_BORDER : '',
     props.shade === undefined ? '' : xmlElement('w:shd', { 'w:val': 'clear', 'w:color': 'auto', 'w:fill': props.shade }),
     props.direction === undefined ? '' : xmlElement('w:bidi', { 'w:val': props.direction === 'ltr' ? 0 : undefined }),
+    spaced ? xmlElement('w:spacing', { 'w:before': props.before, 'w:after': props.after }) : '',
     indented ? xmlElement('w:ind', { 'w:left': props.indent ?? 0, 'w:hanging': props.hanging }) : '',
     align === undefined ? '' : xmlElement('w:jc', { 'w:val': align }),
   ].join('');

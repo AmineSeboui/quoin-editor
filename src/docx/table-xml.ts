@@ -7,7 +7,7 @@ import { indentOf, paragraphXml } from './paragraph-xml';
 import { runsXml, runXml } from './runs-xml';
 import { xmlElement } from './xml';
 
-const NO_BORDERS = xmlElement(
+export const NO_BORDERS = xmlElement(
   'w:tblBorders',
   {},
   ['top', 'left', 'bottom', 'right', 'insideH', 'insideV'].map((side) => xmlElement(`w:${side}`, { 'w:val': 'nil' })).join(''),

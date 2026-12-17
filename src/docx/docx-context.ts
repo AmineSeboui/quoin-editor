@@ -1,6 +1,8 @@
 import type { Heading } from '../engine/render/headings';
 import type { Schema } from '../engine/schema/types';
+import type { DocxOptions } from './docx-options';
 import type { LoadedImage } from '../export/images';
+import { equationOf } from './equation-xml';
 import type { PageSetup } from './page-setup';
 
 export type Relationship = { readonly id: string; readonly kind: 'hyperlink' | 'image'; readonly target: string };
@@ -29,6 +31,10 @@ export type DocxContext = {
   list(ordered: boolean, level: number, start: number): number;
   picture(url: string | null): PlacedImage | null;
   drawingId(): number;
+  /** Whether the host gave MathML, so the document declares the math namespace. */
+  readonly equations: boolean;
+  /** The `m:oMath` of a formula, or null when it is to be written as its LaTeX. */
+  equation(latex: string, display: boolean): string | null;
 };
 
 const TWIPS_PER_PIXEL = 15;
@@ -36,18 +42,19 @@ const TWIPS_PER_PIXEL = 15;
 // The styles and numbering parts take the first two relationship ids.
 const FIRST_RELATIONSHIP = 3;
 
-export type ContextInput = Pick<DocxContext, 'schema' | 'resolveAssetUrl' | 'baseUrl' | 'headings' | 'page'> & { readonly rtl?: boolean } & {
+export type ContextInput = Pick<DocxContext, 'schema' | 'resolveAssetUrl' | 'baseUrl' | 'headings' | 'page'> & { readonly rtl?: boolean; readonly mathml?: DocxOptions['mathml'] } & {
   readonly images: ReadonlyMap<string, LoadedImage | null>;
 };
 
 // Bookmark names starting with an underscore are hidden in Word's bookmark list.
-export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page, rtl = false, images }: ContextInput): DocxContext {
+export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page, rtl = false, mathml, images }: ContextInput): DocxContext {
   const bookmarks = new Map(headings.map(({ blockId }, at) => [blockId, `_q${at + 1}`]));
   const relationships: Relationship[] = [];
   const lists: ListNumbering[] = [];
   const media: Media[] = [];
   const related = new Map<string, string>();
   const placed = new Map<string, PlacedImage>();
+  const equations = new Map<string, string | null>();
   let drawings = 0;
   const relate = (kind: Relationship['kind'], target: string) => {
     const key = `${kind} ${target}`;
@@ -90,5 +97,12 @@ export function createContext({ schema, resolveAssetUrl, baseUrl, headings, page
       return place;
     },
     drawingId: () => ++drawings,
+    equations: mathml !== undefined,
+    equation(latex, display) {
+      if (mathml === undefined) return null;
+      const key = `${display ? 'display' : 'inline'} ${latex}`;
+      if (!equations.has(key)) equations.set(key, equationOf(mathml, latex, display));
+      return equations.get(key) ?? null;
+    },
   };
 }

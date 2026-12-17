@@ -9,6 +9,8 @@ const NAMESPACES = {
   'xmlns:wp': 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
 };
 
+const MATH_NAMESPACE = { 'xmlns:m': 'http://schemas.openxmlformats.org/officeDocument/2006/math' };
+
 const sectionXml = ({ page, rtl }: DocxContext) =>
   xmlElement(
     'w:sectPr',
@@ -53,5 +55,5 @@ const separateTables = (body: string) =>
 /** The main part of a Word document: the body of grouped blocks, then the page set up. */
 export function documentXml(groups: readonly Group[], ctx: DocxContext): string {
   const body = separateTables(groupsXml(groups, ctx)) || '<w:p/>';
-  return XML_DECLARATION + xmlElement('w:document', NAMESPACES, xmlElement('w:body', {}, body + sectionXml(ctx)));
+  return XML_DECLARATION + xmlElement('w:document', ctx.equations ? { ...NAMESPACES, ...MATH_NAMESPACE } : NAMESPACES, xmlElement('w:body', {}, body + sectionXml(ctx)));
 }

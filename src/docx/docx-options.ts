@@ -25,6 +25,11 @@ export type DocxOptions = {
   /** The proofing language as a tag such as `ar-TN`, English (United States) by default. */
   lang?: string;
   schema?: Schema;
+  /**
+   * The MathML of a LaTeX formula, `display` being true for a block formula. When given, a formula is written as a Word
+   * equation; one it throws on, returns nothing readable for, or returns empty for is written as its LaTeX in code style.
+   */
+  mathml?: (latex: string, display: boolean) => string;
   /** The address of a stored picture or file. One that is no http, https, blob, data or relative address is left out. */
   resolveAssetUrl?: (storageKey: string) => string;
   /** Reads a picture at its resolved address, the global `fetch` by default. A picture that fails is replaced by its alt text. */

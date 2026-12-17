@@ -27,6 +27,8 @@ const directed = (props: RunProps, text: string, ctx: DocxContext): RunProps =>
 function nodeRun(node: InlineNode, ctx: DocxContext, base: RunProps, linked: boolean): string {
   const props = propsOf(node.marks, base, linked);
   if (node.kind === 'text') return runXml(node.text, directed(props, node.text, ctx));
+  const equation = node.type === 'math' ? ctx.equation(String(node.attrs.latex ?? ''), false) : null;
+  if (equation !== null) return equation;
   const text = ctx.schema.atoms.get(node.type)?.plainText(node.attrs) ?? '';
   return runXml(text, node.type === 'math' ? { ...props, style: CODE_CHAR_STYLE } : directed(props, text, ctx));
 }

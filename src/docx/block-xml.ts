@@ -16,6 +16,13 @@ function unknownXml(block: EngineBlock, ctx: DocxContext): string {
   return paragraphXml({ indent: indentOf(block.indent) }, label + runXml(text && ` ${text}`));
 }
 
+function mathXml(block: EngineBlock, ctx: DocxContext, indent: number): string {
+  const latex = str(block.attrs.latex);
+  const equation = ctx.equation(latex, true);
+  const content = equation === null ? runXml(latex, { style: CODE_CHAR_STYLE }) : `<m:oMathPara>${equation}</m:oMathPara>`;
+  return paragraphXml({ indent }, content);
+}
+
 /** The paragraphs or table of one block; a list item is numbered by `numId`. */
 export function blockXml(block: EngineBlock, ctx: DocxContext, numId?: number): string {
   const indent = { indent: indentOf(block.indent) };
@@ -40,7 +47,7 @@ export function blockXml(block: EngineBlock, ctx: DocxContext, numId?: number): 
     case 'BOOKMARK':
       return webLinkXml(block, ctx);
     case 'MATH':
-      return paragraphXml(indent, runXml(str(block.attrs.latex), { style: CODE_CHAR_STYLE }));
+      return mathXml(block, ctx, indent.indent);
     case 'TOC':
       return tocXml(ctx.headings, ctx, indent.indent);
     case 'PAGE_BREAK':

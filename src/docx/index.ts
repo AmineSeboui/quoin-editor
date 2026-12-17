@@ -43,7 +43,7 @@ export async function toDocx(blocks: readonly QuoinBlock[], options: DocxOptions
     },
   );
   const page = pageSetup(options);
-  const ctx = createContext({ schema, page, rtl: options.direction === 'rtl', resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images });
+  const ctx = createContext({ schema, page, rtl: options.direction === 'rtl', mathml: options.mathml, resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images });
   const mainPart = documentXml(groupBlocks(engine), ctx);
   const archive = await zipArchive([
     { path: '[Content_Types].xml', data: encode(contentTypesXml(ctx.media)) },

@@ -71,6 +71,27 @@ describe('columns side by side', () => {
     expect(tags(doc.body, 'wp:extent')[0].getAttribute('cx')).toBe(String(Math.round((right / 15) * EMU_PER_PIXEL)));
   });
 
+  it('write no negative width for an indented table or callout in a narrow column', async () => {
+    const doc = await exportDocument([
+      { id: 'c', type: 'COLUMNS', data: { widths: [0.1, 0.45, 0.45] } },
+      { id: 't', type: 'TABLE', data: { rows: [['a', 'b']] }, indent: 1 },
+      { id: 'o', type: 'CALLOUT', data: { tone: 'info', body: 'note' }, indent: 4 },
+      { id: 'b', type: 'COLUMN_BREAK', data: {} },
+      md('m', 'Middle'),
+      { id: 'b2', type: 'COLUMN_BREAK', data: {} },
+      md('e', 'End'),
+      { id: 'x', type: 'COLUMNS_END', data: {} },
+    ], { columns: 'side-by-side' });
+    const widths = [...doc.xml.matchAll(/w:w="(-?\d+)"/g)].map(([, width]) => Number(width));
+    expect(widths.length).toBeGreaterThan(0);
+    expect(widths.filter((width) => width < 0)).toEqual([]);
+    const room = widthOf(tags(doc.body, 'w:tc')[0]) - CELL_MARGINS;
+    for (const inner of tags(doc.body, 'w:tbl').slice(1)) {
+      const used = ['w:tblW', 'w:tblInd'].map((name) => Number(inner.getElementsByTagName(name)[0]?.getAttribute('w:w') ?? 0));
+      expect(used[0] + used[1]).toBeLessThanOrEqual(room);
+    }
+  });
+
   it('run the columns right to left in a right to left document, their paragraphs keeping its direction', async () => {
     const doc = await exportDocument(blocks, { columns: 'side-by-side', blocks: quiz, direction: 'rtl' });
     const [table] = tags(doc.body, 'w:tbl');

@@ -15,13 +15,16 @@ export const NO_BORDERS = xmlElement(
 
 type Shell = { readonly ctx: DocxContext; readonly bidiVisual?: boolean; readonly cols: number; readonly indent: number; readonly style?: string; readonly rows: readonly string[] };
 
+// A deep indent in a narrow column takes at most the room there is, so no width goes below zero.
 function tableShell({ ctx, bidiVisual = ctx.rtl, cols, indent, style, rows }: Shell): string {
-  const width = Math.floor((Math.round(ctx.width * TWIPS_PER_PIXEL) - indentOf(indent)) / cols);
+  const room = Math.round(ctx.width * TWIPS_PER_PIXEL);
+  const inset = Math.min(indentOf(indent), room);
+  const width = Math.max(0, Math.floor((room - inset) / cols));
   const props =
     (style ? xmlElement('w:tblStyle', { 'w:val': style }) : '') +
     (bidiVisual ? xmlElement('w:bidiVisual') : '') +
     xmlElement('w:tblW', { 'w:w': width * cols, 'w:type': 'dxa' }) +
-    (indent > 0 ? xmlElement('w:tblInd', { 'w:w': indentOf(indent), 'w:type': 'dxa' }) : '') +
+    (indent > 0 ? xmlElement('w:tblInd', { 'w:w': inset, 'w:type': 'dxa' }) : '') +
     (style ? '' : NO_BORDERS);
   const grid = Array.from({ length: cols }, () => xmlElement('w:gridCol', { 'w:w': width })).join('');
   return xmlElement('w:tbl', {}, xmlElement('w:tblPr', {}, props) + xmlElement('w:tblGrid', {}, grid) + rows.join(''));

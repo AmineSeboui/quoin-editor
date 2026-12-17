@@ -16,9 +16,6 @@ type Cell = { readonly writes: KitWrite[]; readonly span: number; readonly valig
 type Row = { readonly cells: Cell[]; readonly minHeight?: number; readonly keepTogether: boolean };
 type Direction = KitScope['direction'];
 
-/** The side the start or end of a table running right to left or not stands on. */
-export const sideOf = (edge: 'start' | 'end', rtl: boolean): 'left' | 'right' => ((edge === 'start') !== rtl ? 'left' : 'right');
-
 const borderColor = (value: unknown, name: string) => (value === true ? 'auto' : hexColor(value, name));
 
 function cellOf(cell: DocxCell, owner: object): Cell {
@@ -55,13 +52,12 @@ function gridOf(widths: readonly number[], total: number): number[] {
   });
 }
 
-function bordersXml(borders: Borders, rtl: boolean): string {
-  const sides: Partial<Record<Side, string>> = {
-    top: borders.top,
-    bottom: borders.bottom,
-    [sideOf('start', rtl)]: borders.start,
-    [sideOf('end', rtl)]: borders.end,
-  };
+// Word places a table by its own direction, so left is the start of a right to left table as of a left to right one.
+const tableJustification = (align: 'start' | 'center' | 'end'): string => ({ start: 'left', center: 'center', end: 'right' })[align];
+
+// Word reads a cell's left and right borders as its start and end in a right to left table.
+function bordersXml(borders: Borders): string {
+  const sides: Partial<Record<Side, string>> = { top: borders.top, left: borders.start, bottom: borders.bottom, right: borders.end };
   const inner = SIDES.map((side) => {
     const color = sides[side];
     return color === undefined ? '' : xmlElement(`w:${side}`, { 'w:val': 'single', 'w:sz': 8, 'w:space': 0, 'w:color': color });
@@ -69,26 +65,26 @@ function bordersXml(borders: Borders, rtl: boolean): string {
   return inner === '' ? '' : xmlElement('w:tcBorders', {}, inner);
 }
 
-function cellXml(cell: Cell, width: number, direction: Direction, rtl: boolean): string {
+function cellXml(cell: Cell, width: number, direction: Direction): string {
   const inner = { direction, width: Math.max(0, width - CELL_MARGINS) / TWIPS_PER_PIXEL };
   const content = cell.writes.map((write) => write(inner)).join('');
   const props =
     xmlElement('w:tcW', { 'w:w': width, 'w:type': 'dxa' }) +
     (cell.span > 1 ? xmlElement('w:gridSpan', { 'w:val': cell.span }) : '') +
-    bordersXml(cell.borders, rtl) +
+    bordersXml(cell.borders) +
     (cell.valign === undefined ? '' : xmlElement('w:vAlign', { 'w:val': cell.valign }));
   const last = content === '' || content.endsWith('</w:tbl>') ? '<w:p/>' : '';
   return xmlElement('w:tc', {}, xmlElement('w:tcPr', {}, props) + content + last);
 }
 
-function rowXml(row: Row, grid: readonly number[], direction: Direction, rtl: boolean): string {
+function rowXml(row: Row, grid: readonly number[], direction: Direction): string {
   const used = row.cells.reduce((sum, { span }) => sum + span, 0);
   const cells = used < grid.length ? [...row.cells, { writes: [], span: grid.length - used, borders: {} }] : row.cells;
   let column = 0;
   const written = cells.map((cell) => {
     const width = grid.slice(column, column + cell.span).reduce((sum, part) => sum + part, 0);
     column += cell.span;
-    return cellXml(cell, width, direction, rtl);
+    return cellXml(cell, width, direction);
   });
   const props =
     (row.keepTogether ? xmlElement('w:cantSplit') : '') +
@@ -111,7 +107,7 @@ export function kitTable(rows: readonly DocxRow[], style: DocxTableStyle, ctx: D
     const rtl = own === 'rtl';
     const cellDirection = ctx.rtl || rtl ? own : undefined;
     const grid = gridOf(widths, total);
-    const jc = align === undefined ? undefined : align === 'center' ? 'center' : sideOf(align, scope.direction === 'rtl');
+    const jc = align === undefined ? undefined : tableJustification(align);
     const props =
       (rtl ? xmlElement('w:bidiVisual') : '') +
       xmlElement('w:tblW', { 'w:w': total, 'w:type': 'dxa' }) +
@@ -119,7 +115,7 @@ export function kitTable(rows: readonly DocxRow[], style: DocxTableStyle, ctx: D
       NO_BORDERS +
       xmlElement('w:tblLayout', { 'w:type': 'fixed' });
     const columns = grid.map((column) => xmlElement('w:gridCol', { 'w:w': column })).join('');
-    const body = checked.map((row) => rowXml(row, grid, cellDirection, rtl)).join('');
+    const body = checked.map((row) => rowXml(row, grid, cellDirection)).join('');
     const table = xmlElement('w:tblPr', {}, props) + xmlElement('w:tblGrid', {}, columns) + body;
     return checked.length === 0 ? '' : xmlElement('w:tbl', {}, table);
   });

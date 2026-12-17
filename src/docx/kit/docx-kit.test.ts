@@ -57,7 +57,7 @@ describe('the paragraphs and runs of the kit', () => {
       direction: 'rtl',
     });
     expect(doc.xml).toContain(
-      '<w:pPr><w:keepNext/><w:bidi/><w:spacing w:before="60" w:after="0"/><w:ind w:left="240"/><w:jc w:val="left"/></w:pPr>',
+      '<w:pPr><w:keepNext/><w:bidi/><w:spacing w:before="60" w:after="0"/><w:ind w:left="240"/><w:jc w:val="right"/></w:pPr>',
     );
   });
 
@@ -155,10 +155,10 @@ describe('the tables of the kit', () => {
       return element ? (attr(element, 'w:val') ?? 'on') : 'none';
     };
     expect(['top', 'rtl', 'ltr', 'inner'].map(bidi)).toEqual(['on', 'on', '0', '0']);
-    expect(['top', 'rtl', 'ltr', 'inner'].map((text) => doc.paragraph(text).align)).toEqual(['right', 'right', 'left', 'left']);
+    expect(['top', 'rtl', 'ltr', 'inner'].map((text) => doc.paragraph(text).align)).toEqual(['left', 'left', 'left', 'left']);
     const tables = tags(doc.body, 'w:tbl');
     expect(tables.map((table) => kids(child(table, 'w:tblPr')).includes('w:bidiVisual'))).toEqual([true, false, false]);
-    expect(tables.map((table) => kids(table.getElementsByTagName('w:tcBorders')[0]))).toEqual([['w:right'], ['w:right'], ['w:left']]);
+    expect(tables.map((table) => kids(table.getElementsByTagName('w:tcBorders')[0]))).toEqual([['w:left'], ['w:right'], ['w:left']]);
   });
 
   it('write no direction in a left to right document but for a table that says right to left', async () => {
@@ -175,7 +175,32 @@ describe('the tables of the kit', () => {
     expect(kids(child(ltr, 'w:tblPr'))).not.toContain('w:bidiVisual');
     expect(kids(child(rtl, 'w:tblPr'))).toEqual(['w:bidiVisual', 'w:tblW', 'w:jc', 'w:tblBorders', 'w:tblLayout']);
     expect(attr(child(child(rtl, 'w:tblPr')!, 'w:jc'), 'w:val')).toBe('left');
-    expect([ltr, rtl].map((table) => kids(table.getElementsByTagName('w:tcBorders')[0]))).toEqual([['w:left'], ['w:right']]);
+    expect([ltr, rtl].map((table) => kids(table.getElementsByTagName('w:tcBorders')[0]))).toEqual([['w:left'], ['w:left']]);
+  });
+});
+
+describe('the start and end of the kit in a right to left document', () => {
+  it('write a start border as left and an end border as right in every table, as Word reads them', async () => {
+    const doc = await quiz(
+      (docx) =>
+        (['rtl', 'ltr'] as const).map((direction) => docx.table([{ cells: [{ parts: [], borders: { start: true, end: true } }] }], { widths: [1], direction })),
+      { direction: 'rtl' },
+    );
+    expect(tags(doc.body, 'w:tcBorders').map(kids)).toEqual([
+      ['w:left', 'w:right'],
+      ['w:left', 'w:right'],
+    ]);
+  });
+
+  it('align a table by its own direction, start as left and end as right', async () => {
+    const doc = await quiz(
+      (docx) =>
+        (['rtl', 'ltr'] as const).flatMap((direction) =>
+          (['start', 'end'] as const).map((align) => docx.table([{ cells: [] }], { widths: [1], width: 100, align, direction })),
+        ),
+      { direction: 'rtl' },
+    );
+    expect(tags(doc.body, 'w:tblPr').map((props) => attr(child(props, 'w:jc'), 'w:val'))).toEqual(['left', 'right', 'left', 'right']);
   });
 });
 

@@ -2,6 +2,11 @@
 
 Every release of `quoin-editor` is listed here, newest first, in the spirit of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). From 1.0.0 the package follows [semantic versioning](https://semver.org/): a breaking change waits for the next major version. Until then, Quoin was 0.x and a minor version could contain breaking changes; those known at release were marked "Breaking". The 0.x sections are kept as they were released, "Docs" headings included. Moving from 0.4 to 1.0, and from 1.x to 2.0, is covered step by step in [MIGRATION.md](MIGRATION.md). Review finding ids such as F-17 are those of the 0.4.0 review in [#73](https://github.com/AmineSeboui/quoin-editor/issues/73).
 
+## Unreleased
+
+### Added
+- In a right to left Word document, the kit writes `start` and `end` as Word reads them, so a paragraph, a cell's border and a table land on the side a reader of that direction expects. Word takes `left` and `right` as the start and end of a right to left paragraph and of a right to left table, so `start` is written as left and `end` as right whatever the direction.
+
 ## 2.7.1 (2026-12-15)
 
 ### Fixed

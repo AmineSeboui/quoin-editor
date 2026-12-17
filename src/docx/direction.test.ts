@@ -56,18 +56,18 @@ describe('right to left documents', () => {
 });
 
 describe('start and end alignment', () => {
-  it('map to left and right in a left to right paragraph and the other way round in a right to left one', () => {
+  it('map to left and right in either direction, which Word reads as start and end in a right to left paragraph', () => {
     const jc = (align: 'start' | 'end', direction: 'ltr' | 'rtl') =>
       paragraphXml({ align, direction }, '').match(/w:jc w:val="(\w+)"/)?.[1];
     expect([jc('start', 'ltr'), jc('end', 'ltr')]).toEqual(['left', 'right']);
-    expect([jc('start', 'rtl'), jc('end', 'rtl')]).toEqual(['right', 'left']);
+    expect([jc('start', 'rtl'), jc('end', 'rtl')]).toEqual(['left', 'right']);
   });
 });
 
 describe('paragraph direction', () => {
-  it('writes its own bidi at its place and maps start and end by it', () => {
+  it('writes its own bidi at its place', () => {
     expect(paragraphXml({ direction: 'ltr', align: 'start' }, '')).toBe('<w:p><w:pPr><w:bidi w:val="0"/><w:jc w:val="left"/></w:pPr></w:p>');
-    expect(paragraphXml({ direction: 'rtl', align: 'start' }, '')).toBe('<w:p><w:pPr><w:bidi/><w:jc w:val="right"/></w:pPr></w:p>');
+    expect(paragraphXml({ direction: 'rtl', align: 'start' }, '')).toBe('<w:p><w:pPr><w:bidi/><w:jc w:val="left"/></w:pPr></w:p>');
     expect(paragraphXml({ shade: 'AA', direction: 'rtl', indent: 720 }, '')).toMatch(/<w:shd[^>]*\/><w:bidi\/><w:ind/);
     expect(paragraphXml({ align: 'start' }, '')).toBe('<w:p><w:pPr><w:jc w:val="left"/></w:pPr></w:p>');
   });

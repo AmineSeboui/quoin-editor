@@ -21,11 +21,11 @@ export const INDENT_STEP = 720;
 
 const JUSTIFY: Readonly<Record<string, string>> = { left: 'left', center: 'center', right: 'right', justify: 'both' };
 
+// Word reads left and right as the start and end of a right to left paragraph.
 const SIDE: Readonly<Record<string, string>> = { start: 'left', end: 'right' };
-const SIDE_RTL: Readonly<Record<string, string>> = { start: 'right', end: 'left' };
 
-function justification({ align, direction }: ParagraphProps): string | undefined {
-  if (align === 'start' || align === 'end') return (direction === 'rtl' ? SIDE_RTL : SIDE)[align];
+function justification({ align }: ParagraphProps): string | undefined {
+  if (align === 'start' || align === 'end') return SIDE[align];
   const named = alignOrUndefined(align);
   return named === undefined ? undefined : JUSTIFY[named];
 }

@@ -15,6 +15,13 @@ export type DocxStyle = {
   complexSize?: number;
   /** The color of table borders as hex digits with no `#`, BFBFBF by default. */
   tableBorder?: string;
+  /**
+   * The height in points of the paragraph Word needs between two tables that touch and after a table that ends the
+   * document; by default an empty line of body text. Set above 0, that paragraph is exactly this high, in a font of 1 pt
+   * with no space around it, and kept with the next, so a table whose last row is kept with the next stays with the
+   * table after the gap.
+   */
+  tableGap?: number;
 };
 
 export type DocxOptions = {

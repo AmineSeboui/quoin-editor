@@ -57,7 +57,7 @@ export async function toDocx(blocks: readonly QuoinBlock[], options: DocxOptions
   );
   const page = pageSetup(options);
   const ctx = createContext({ schema, page, rtl: options.direction === 'rtl', mathml: options.mathml, resolveAssetUrl, baseUrl: webBase(options.baseUrl), headings: collectHeadings(engine, schema), images, host: hostBlocks(blocks, options.blocks) });
-  const mainPart = documentXml(engine, ctx, options.columns === 'side-by-side');
+  const mainPart = documentXml(engine, ctx, options);
   const archive = await zipArchive([
     { path: '[Content_Types].xml', data: encode(contentTypesXml(ctx.media)) },
     { path: '_rels/.rels', data: encode(packageRelationshipsXml()) },

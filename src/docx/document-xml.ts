@@ -3,6 +3,8 @@ import { type Entry, type Group, groupBlocks } from '../engine/render/block-grou
 import { blockXml } from './block-xml';
 import { columnsXml } from './columns-xml';
 import type { DocxContext } from './docx-context';
+import type { DocxOptions } from './docx-options';
+import { gapXml } from './gap-xml';
 import { XML_DECLARATION, xmlElement } from './xml';
 
 const NAMESPACES = {
@@ -50,14 +52,18 @@ function groupXml(group: Group, ctx: DocxContext): string {
 
 const groupsXml = (groups: readonly Group[], ctx: DocxContext): string => groups.map((group) => groupXml(group, ctx)).join('');
 
+const gapOf = (points: number | undefined): string =>
+  typeof points === 'number' && Number.isFinite(points) && points > 0 ? gapXml(points, true) : '<w:p/>';
+
 // Word joins two tables that touch and wants a paragraph after a table that ends the body.
-const separateTables = (body: string) =>
-  body.replaceAll('</w:tbl><w:tbl>', '</w:tbl><w:p/><w:tbl>').replace(/<\/w:tbl>$/, '</w:tbl><w:p/>');
+const separateTables = (body: string, gap: string) =>
+  body.replaceAll('</w:tbl><w:tbl>', `</w:tbl>${gap}<w:tbl>`).replace(/<\/w:tbl>$/, `</w:tbl>${gap}`);
 
 const flowXml = (blocks: readonly EngineBlock[], ctx: DocxContext): string => groupsXml(groupBlocks(blocks), ctx);
 
 /** The main part of a Word document: the blocks, their groups of columns side by side if asked, then the page set up. */
-export function documentXml(blocks: readonly EngineBlock[], ctx: DocxContext, sideBySide = false): string {
-  const body = separateTables(sideBySide ? columnsXml(blocks, ctx, flowXml) : flowXml(blocks, ctx)) || '<w:p/>';
+export function documentXml(blocks: readonly EngineBlock[], ctx: DocxContext, options: DocxOptions = {}): string {
+  const flow = options.columns === 'side-by-side' ? columnsXml(blocks, ctx, flowXml) : flowXml(blocks, ctx);
+  const body = separateTables(flow, gapOf(options.style?.tableGap)) || '<w:p/>';
   return XML_DECLARATION + xmlElement('w:document', ctx.equations ? { ...NAMESPACES, ...MATH_NAMESPACE } : NAMESPACES, xmlElement('w:body', {}, body + sectionXml(ctx)));
 }

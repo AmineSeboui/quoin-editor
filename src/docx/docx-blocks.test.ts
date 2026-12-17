@@ -173,6 +173,14 @@ describe('the blocks of a Word document', () => {
     expect([...doc.body.children].map(({ tagName }) => tagName)).toEqual(['w:tbl', 'w:p', 'w:tbl', 'w:p', 'w:sectPr']);
   });
 
+  it('write a table or a callout indented past the text at a width of 0, indented by the width of the text', async () => {
+    const table: QuoinBlock = { id: 't', type: 'TABLE', data: { rows: [['a']], header: false }, indent: 13 };
+    const doc = await exportDocument([table, { id: 'c', type: 'CALLOUT', data: { body: 'b' }, indent: 13 }]);
+    const widths = (name: string) => [...doc.body.getElementsByTagName(name)].map((element) => element.getAttribute('w:w'));
+    expect(widths('w:tblInd')).toEqual(['9026', '9026']);
+    expect([...widths('w:tblW'), ...widths('w:gridCol')]).toEqual(['0', '0', '0', '0']);
+  });
+
   it('write files, embeds and bookmarks as links', async () => {
     const doc = await exportDocument(everyBlockDocument, { resolveAssetUrl: (key) => `https://assets.test/${key}` });
     expect(doc.run('notes <1>.pdf').link).toBe('https://assets.test/notes.pdf');

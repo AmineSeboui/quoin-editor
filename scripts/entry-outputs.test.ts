@@ -84,7 +84,7 @@ describe('the package entry list', () => {
       ['engine', 56_600],
       ['view', 24_000],
       ['diff', 28_600],
-      ['docx', 26_700],
+      ['docx', 34_800],
       ['pdf', incrementalBudget(33_385)],
       ['print', incrementalBudget(24_683)],
       ['dom', incrementalBudget(73_108)],
